@@ -84,6 +84,10 @@ textarea{min-height:120px;resize:vertical}
 .intro-bar .btn.line{min-height:58px;border-radius:30px;background:#0006}
 .music{position:fixed;top:14px;left:14px;z-index:6;width:46px;height:46px;border-radius:50%;border:1px solid #f0cd6a88;background:#072f20cc;color:var(--gold2);font-size:22px;cursor:pointer}
 .music.off{opacity:.55;text-decoration:line-through}
+.home{position:fixed;top:14px;right:14px;z-index:6;min-height:46px;padding:0 16px;border-radius:23px;border:1px solid #f0cd6a88;background:#072f20cc;color:var(--gold2);font:700 15px Tajawal,sans-serif;cursor:pointer}
+.home:focus-visible,.music:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+body.tv .home{display:none!important}
+.page{padding-top:max(clamp(16px,3vw,36px),70px)}
 body.intro-on{overflow:hidden}
 [hidden]{display:none!important}
 body.tv .fab,body.tv .tbar{display:none!important}
@@ -107,6 +111,7 @@ body.tv .fab,body.tv .tbar{display:none!important}
 </section>
 <audio id="song" src="song.mp4" loop preload="auto"></audio>
 <button class="music" id="musicBtn" type="button" hidden aria-label="إيقاف الأغنية">♪</button>
+<button class="home" id="homeBtn" type="button" hidden>↩ الصفحة الرئيسية</button>
 
 <div class="page"><div class="split"><div class="mainc">
   <header class="head">
