@@ -166,9 +166,10 @@ body{display:grid;place-items:center;font-family:Tajawal,sans-serif;color:#fff}
     <p class="dm in d4">📩 رسالة خاصة</p>
   </section>
 
-  <div class="start" id="start"><b>▶</b><p>اضغط لتشغيل الإعلان.<br>شغّل «تسجيل الشاشة» في جوالك أولاً، ثم اضغط هنا.<br>يستغرق الإعلان ٣٥ ثانية ويعيد نفسه.</p></div>
+  <div class="start" id="start"><b>▶</b><p>اضغط لتشغيل الإعلان.<br>شغّل «تسجيل الشاشة» في جوالك أولاً، ثم اضغط هنا.<br>يستغرق الإعلان ٣٥ ثانية ويعيد نفسه، ومعه الأنشودة 🎵</p></div>
 </div>
 
+<audio id="song" src="../song.mp4" preload="auto"></audio>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -193,6 +194,9 @@ function show(id) { document.querySelectorAll(".sc").forEach(s => s.classList.to
 
 function play() {
   T.forEach(clearTimeout); T.length = 0;
+  // الأنشودة تبدأ مع كل بداية للإعلان
+  const song = $("song");
+  try { song.currentTime = 0; song.play().catch(() => {}); } catch (_) {}
   const total = 35000, t0 = performance.now();
   $("bar").style.transition = "none"; $("bar").style.width = "0";
   requestAnimationFrame(() => { $("bar").style.transition = `width ${total}ms linear`; $("bar").style.width = "100%"; });
