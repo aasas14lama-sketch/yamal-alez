@@ -1,0 +1,29 @@
+# منبّه مجاني: يوقظ قاعدة البيانات كل ٣ أيام حتى لا تتوقف الخطة المجانية في Supabase
+name: keepalive
+on:
+  schedule:
+    - cron: "17 3 */3 * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wake the database
+        run: |
+          curl -sf -X POST "https://tdqnrjdlspzdudetuusq.supabase.co/rest/v1/rpc/get_board" \
+            -H "apikey: sb_publishable_R01jj7aXBPAtDSSlSjkqPQ_ZgCcMXrz" \
+            -H "Content-Type: application/json" \
+            -d '{"p_code":"keepalive"}'
+      - uses: actions/checkout@v4
+      # GitHub يوقف المنبّهات في المستودعات الخاملة بعد ٦٠ يوماً، فنحدّث ملفاً صغيراً مرة كل شهر
+      - name: Keep the repository active
+        run: |
+          if [ "$(date +%d)" -le 03 ]; then
+            date -u > keepalive.txt
+            git config user.name "keepalive-bot"
+            git config user.email "keepalive-bot@users.noreply.github.com"
+            git add keepalive.txt
+            git commit -m "keepalive" && git push || true
+          fi
