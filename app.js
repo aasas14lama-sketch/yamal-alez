@@ -220,6 +220,18 @@ if (CODE && !document.body.classList.contains("tv")) {
       song.volume = 0.35;                 // تستمر الأغنية بهدوء داخل الجدارية
       $("musicBtn").hidden = false;
     }
+    $("homeBtn").hidden = false;
+  });
+  // زر الرجوع إلى صفحة البداية (البوستر والأنشودة)
+  $("homeBtn").addEventListener("click", async () => {
+    try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (_) {}
+    document.body.classList.remove("tv");
+    $("homeBtn").hidden = true;
+    $("intro").hidden = false;
+    document.body.classList.add("intro-on");
+    requestAnimationFrame(() => $("intro").classList.remove("out"));
+    window.scrollTo(0, 0);
+    if (hasSong) { song.volume = 1; if (song.paused) playSong(); }
   });
 }
 $("musicBtn").addEventListener("click", () => { if (song.paused) playSong(); else song.pause(); });
