@@ -10,6 +10,8 @@ const demoPosts = ["شكرًا لكم يا حماة الوطن، أنتم الع
 const rpc = DEMO ? async (fn, a) => {
   if (fn === "get_board") return [{ teacher: "أ. اسم المعلمة", school: "اسم المدرسة", area: "إدارة التعليم", principal: "أ. اسم القائدة" }];
   if (fn === "get_posts") return demoPosts.map(p => ({ ...p, total: demoPosts.length }));
+  if (fn === "get_posts_after") return [];
+  if (fn === "get_total") return demoPosts.length;
   if (fn === "add_post") { demoPosts.unshift({ id: Date.now(), name: a.p_name, message: a.p_message, created_at: new Date().toISOString() }); return true; }
   return false;
 } : window.yamalRpc;
@@ -48,14 +50,38 @@ function render() {
   first = false;
 }
 
+// تحميل كامل (عند الفتح، وبعد الحذف، وكل دقيقتين)
+let lastId = 0, lastFull = 0, ticks = 0, incremental = true;
+const maxId = list => list.reduce((m, p) => Math.max(m, Number(p.id) || 0), 0);
 async function load() {
   try {
     posts = (await rpc("get_posts", { p_code: CODE })) || [];
     total = posts.length ? Number(posts[0].total) : 0;
+    lastId = maxId(posts); lastFull = Date.now();
     render();
   } catch (e) {
     if (first) { $("grid").innerHTML = `<p class="empty">تعذّر تحميل الكلمات الآن، ستُعاد المحاولة تلقائياً.</p>`; }
   }
+}
+
+// تحديث خفيف: يجلب الكلمات الجديدة فقط، ويتوقف حين تكون الصفحة مخفية (يوفّر الخطة المجانية)
+async function tick() {
+  if (document.hidden) return;
+  ticks++;
+  if (!incremental || Date.now() - lastFull > 120000) { await load(); return; }
+  try {
+    const fresh = (await rpc("get_posts_after", { p_code: CODE, p_after: lastId })) || [];
+    if (fresh.length) {
+      posts = fresh.concat(posts).slice(0, 300);
+      total = Number(fresh[0].total);
+      lastId = Math.max(lastId, maxId(fresh));
+      if (total !== posts.length && posts.length < 300) { await load(); return; }   // حُذفت كلمات في جهاز آخر
+      render();
+    } else if (ticks % 4 === 0) {
+      const t = Number(await rpc("get_total", { p_code: CODE }));
+      if (t !== total) await load();
+    }
+  } catch (e) { incremental = false; await load(); }   // إن لم تكن الدالة الجديدة موجودة نعود للتحميل الكامل
 }
 
 /* ---------- نوافذ ---------- */
@@ -128,7 +154,9 @@ async function start() {
   });
 
   load();
-  setInterval(load, 8000);
+  // شاشة المعلم والعرض تتحدث كل ٨ ثوانٍ، وجوالات الطلاب كل ١٥ ثانية
+  setInterval(tick, (token || document.body.classList.contains("tv")) ? 8000 : 15000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
 
   // هل هذا جهاز المعلم؟
   if (token) {
