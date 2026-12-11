@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>توليد روابط الجدارية</title>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#0d5a3a;--g3:#072f20;--sand:#f4ecda;--gold:#d4a72c;--ink:#1c2a22;--muted:#5b6a5f;--line:#d7cbb0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#efe6d2;color:var(--ink);font:16px/1.6 Tajawal,Tahoma,sans-serif}
+header{background:var(--g);color:var(--sand);padding:18px max(4vw,14px)}
+h1{margin:0;font:700 24px "Reem Kufi",sans-serif}
+header p{margin:2px 0 0;opacity:.85;font-size:14px}
+main{max-width:1000px;margin:auto;padding:20px max(4vw,14px) 60px;display:grid;gap:18px}
+.box{background:#fffdf7;border-radius:14px;padding:18px;border:1px solid var(--line)}
+h2{margin:0 0 10px;font:700 19px "Reem Kufi",sans-serif;color:var(--g)}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+input,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--g);color:#fff;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-grid;place-items:center}
+.btn.s{min-height:36px;padding:0 10px;font-size:14px;background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.msg{min-height:1.2em;margin:8px 0 0;font-size:14px}.err{color:#b3261e}.ok{color:var(--g)}
+textarea{min-height:250px;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{font-size:13px;color:var(--muted)}
+td.num{text-align:center}
+small{color:var(--muted)}
+.off{opacity:.55}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+[hidden]{display:none!important}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}thead{display:none}tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}td{border:0;padding:3px 0}td.num{text-align:start}td.num::before{content:"عدد الكلمات: "}}
+</style>
+</head>
+<body>
+<header><h1>توليد روابط جدارية يا مال العز</h1><p>هذه الصفحة لك وحدك. احفظها في المفضلة ولا تشارك رابطها.</p></header>
+<main>
+  <div class="box" id="denied" hidden>
+    <h2>لا يمكن فتح الصفحة</h2>
+    <p id="deniedText">افتح الصفحة من رابطك الخاص (الذي فيه المفتاح).</p>
+  </div>
+
+  <div id="app" hidden>
+    <form class="box" id="create">
+      <h2>رابط جديد لمشترٍ</h2>
+      <div class="grid2">
+        <div><label for="cTeacher">اسم المعلم أو المعلمة (المشتري)</label><input id="cTeacher" maxlength="60" required placeholder="مثال: أ. نورة الحربي"></div>
+        <div><label for="cSchool">اسم المدرسة</label><input id="cSchool" maxlength="80" required placeholder="مثال: الابتدائية العاشرة"></div>
+        <div><label for="cArea">إدارة التعليم</label><input id="cArea" maxlength="80" placeholder="مثال: الإدارة العامة للتعليم بمنطقة المدينة"></div>
+        <div><label for="cPrincipal">اسم قائد أو قائدة المدرسة</label><input id="cPrincipal" maxlength="60" placeholder="مثال: أ. سارة العتيبي"></div>
+      </div>
+      <button class="btn" style="margin-top:14px">توليد الرابط</button>
+      <p class="msg" id="createMsg" role="status"></p>
+      <div id="result" hidden>
+        <label for="sendText">رسالة جاهزة ترسلها للمشتري</label>
+        <textarea id="sendText" readonly></textarea>
+        <div class="acts" style="margin-top:8px"><button type="button" class="btn" id="copySend">نسخ الرسالة</button><a class="btn s" id="openT" target="_blank" rel="noopener">فتح الجدارية</a></div>
+      </div>
+    </form>
+
+    <section class="box" style="margin-top:18px">
+      <h2>الجداريات <small id="nBoards"></small></h2>
+      <table><thead><tr><th>المشتري والمدرسة</th><th>الكلمات</th><th>التاريخ</th><th>إجراءات</th></tr></thead><tbody id="rows"></tbody></table>
+      <p class="msg" id="listMsg" role="status"></p>
+    </section>
+  </div>
+</main>
+<script src="config.js"></script>
+<script>
+{
+const rpc = window.yamalRpc;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const base = new URL("./", location.href).href;
+const studentLink = code => base + "#b=" + code;
+const teacherLink = (code, t) => base + "#b=" + code + "&t=" + t;
+let K = "", boards = [];
+
+// المفتاح يأتي من الرابط أول مرة، ثم يُحفظ في هذا الجهاز
+try { K = new URLSearchParams(location.hash.slice(1)).get("k") || localStorage.getItem("yamal-owner") || ""; } catch (e) {}
+K = K.replace(/[^a-f0-9]/gi, "");
+
+function message(b, code, token) {
+  return `السلام عليكم ${b.teacher}،\n` +
+    `هذه جدارية «يا مال العز» الخاصة بـ ${b.school}.\n\n` +
+    `🔹 رابطك أنت (المعلم) — لا ترسله لأحد، ومنه تحذف أي كلمة غير مناسبة:\n${teacherLink(code, token)}\n\n` +
+    `🔹 رابط الطلاب — أرسله لطلابك أو اعرض رمز QR من داخل الجدارية:\n${studentLink(code)}\n\n` +
+    `طريقة الاستخدام:\n` +
+    `١- افتح رابطك أنت أولاً من جوالك أو جهاز الفصل.\n` +
+    `٢- اضغط «رابط الطلاب ورمز QR» وأرسل الرابط لطلابك.\n` +
+    `٣- يضغط الطالب «+ أضف كلمة» ويكتب كلمته ثم «إرسال»، فتظهر للجميع.\n` +
+    `٤- لحذف كلمة: اضغط × على بطاقتها مرتين (من جهازك أنت فقط).`;
+}
+
+async function enter() {
+  if (!K) { $("denied").hidden = false; return; }
+  try {
+    if (!(await rpc("owner_ok", { p_key: K }))) throw 1;
+    try { localStorage.setItem("yamal-owner", K); history.replaceState(null, "", location.pathname); } catch (e) {}
+    $("app").hidden = false;
+    list();
+  } catch (e) {
+    $("denied").hidden = false;
+    $("deniedText").textContent = e === 1 ? "المفتاح غير صحيح. افتح الصفحة من رابطك الخاص."
+      : "تعذّر الاتصال بقاعدة البيانات. إن لم يُستخدم الموقع منذ أسبوع، افتح مشروعك في Supabase واضغط Restore، ثم أعد تحميل الصفحة.";
+  }
+}
+
+async function list() {
+  try {
+    boards = (await rpc("owner_list_boards", { p_key: K })) || [];
+    $("nBoards").textContent = "(" + boards.length + ")";
+    $("rows").innerHTML = boards.length ? boards.map(b => `<tr class="${b.active ? "" : "off"}">
+      <td><b>${esc(b.teacher)}</b><br>${esc(b.school)}${b.area ? "<br><small>" + esc(b.area) + "</small>" : ""}${b.active ? "" : "<br><small>موقوفة</small>"}</td>
+      <td class="num">${Number(b.posts)}</td>
+      <td><small>${esc(new Date(b.created_at).toLocaleDateString("ar-SA"))}</small></td>
+      <td><div class="acts">
+        <a class="btn s" href="${esc(studentLink(b.code))}" target="_blank" rel="noopener">عرض</a>
+        <button class="btn s" data-a="msg" data-c="${esc(b.code)}">رسالة المشتري</button>
+        <button class="btn s" data-a="${b.active ? "stop" : "go"}" data-c="${esc(b.code)}">${b.active ? "إيقاف" : "تفعيل"}</button>
+      </div></td></tr>`).join("") : `<tr><td colspan="4">لا توجد جداريات بعد. ولّد أول رابط من الأعلى.</td></tr>`;
+    $("listMsg").textContent = "";
+  } catch (e) { $("listMsg").className = "msg err"; $("listMsg").textContent = "تعذّر تحميل القائمة."; }
+}
+
+function showResult(b, code, token, note) {
+  $("sendText").value = message(b, code, token);
+  $("openT").href = studentLink(code);
+  $("result").hidden = false;
+  $("createMsg").className = "msg ok"; $("createMsg").textContent = note;
+}
+
+$("create").addEventListener("submit", async e => {
+  e.preventDefault();
+  const b = { teacher: $("cTeacher").value.trim(), school: $("cSchool").value.trim(), area: $("cArea").value.trim(), principal: $("cPrincipal").value.trim() };
+  if (!b.teacher || !b.school) return;
+  $("createMsg").className = "msg"; $("createMsg").textContent = "جارٍ التوليد…";
+  try {
+    const r = ((await rpc("owner_create_board", { p_key: K, p_teacher: b.teacher, p_school: b.school, p_area: b.area, p_principal: b.principal })) || [])[0];
+    if (!r) throw 0;
+    showResult(b, r.code, r.token, "وُلّد الرابط. انسخ الرسالة وأرسلها للمشتري.");
+    ["cTeacher", "cSchool", "cArea", "cPrincipal"].forEach(id => $(id).value = "");
+    list();
+  } catch (err) { $("createMsg").className = "msg err"; $("createMsg").textContent = "لم يُولَّد الرابط، حاول مرة أخرى."; }
+});
+
+$("copySend").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("sendText").value); $("copySend").textContent = "نُسخت ✓"; }
+  catch (e) { $("sendText").select(); $("copySend").textContent = "انسخها يدوياً (Ctrl+C)"; }
+  setTimeout(() => $("copySend").textContent = "نسخ الرسالة", 2500);
+});
+
+$("rows").addEventListener("click", async e => {
+  const btn = e.target.closest("button[data-a]"); if (!btn) return;
+  const b = boards.find(x => x.code === btn.dataset.c); if (!b) return;
+  if (btn.dataset.a === "msg") {
+    showResult(b, b.code, b.token, "رسالة " + b.teacher + " بالأعلى، انسخها وأرسلها.");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+  try { await rpc("owner_set_active", { p_key: K, p_code: b.code, p_active: btn.dataset.a === "go" }); list(); }
+  catch (_) { $("listMsg").className = "msg err"; $("listMsg").textContent = "لم يتم الإجراء، حاول مرة أخرى."; }
+});
+
+enter();
+}
+</script>
+</body>
+</html>
