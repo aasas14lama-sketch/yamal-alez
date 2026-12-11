@@ -86,7 +86,8 @@ textarea{min-height:120px;resize:vertical}
 .music.off{opacity:.55;text-decoration:line-through}
 .home{position:fixed;top:14px;right:14px;z-index:6;min-height:46px;padding:0 16px;border-radius:23px;border:1px solid #f0cd6a88;background:#072f20cc;color:var(--gold2);font:700 15px Tajawal,sans-serif;cursor:pointer}
 .home:focus-visible,.music:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
-body.tv .home{display:none!important}
+.tvexit{position:fixed;bottom:14px;right:14px;z-index:7;min-height:46px;padding:0 18px;border-radius:23px;border:0;background:#b3261e;color:#fff;font:700 15px Tajawal,sans-serif;cursor:pointer;display:none}
+body.tv .tvexit{display:block}
 .page{padding-top:max(clamp(16px,3vw,36px),70px)}
 body.intro-on{overflow:hidden}
 [hidden]{display:none!important}
@@ -112,6 +113,7 @@ body.tv .fab,body.tv .tbar{display:none!important}
 <audio id="song" src="song.mp4" loop preload="auto"></audio>
 <button class="music" id="musicBtn" type="button" hidden aria-label="إيقاف الأغنية">♪</button>
 <button class="home" id="homeBtn" type="button" hidden>↩ الصفحة الرئيسية</button>
+<button class="tvexit" id="tvExit" type="button">✕ خروج من وضع العرض</button>
 
 <div class="page"><div class="split"><div class="mainc">
   <header class="head">
@@ -137,6 +139,7 @@ body.tv .fab,body.tv .tbar{display:none!important}
       <div>
         <button class="btn" id="shareBtn" type="button">رابط الطلاب ورمز QR</button>
         <button class="btn line" id="tvBtn" type="button">عرض على الشاشة</button>
+        <button class="btn line" id="homeBtn2" type="button">↩ الصفحة الرئيسية</button>
       </div>
     </div>
 
@@ -181,7 +184,7 @@ body.tv .fab,body.tv .tbar{display:none!important}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="config.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="config.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
