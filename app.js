@@ -210,8 +210,11 @@ if (CODE && !document.body.classList.contains("tv")) {
   song.volume = 1;
   // المتصفح قد يمنع التشغيل التلقائي: عندها يظهر زر «تشغيل الأغنية»
   playSong().then(ok => { if (!ok && hasSong) $("playBtn").hidden = false; });
-  $("playBtn").addEventListener("click", playSong);
-  $("enterBtn").addEventListener("click", () => {
+} else if (CODE) {
+  $("homeBtn").hidden = false;   // فُتحت مباشرة في وضع العرض: زر الرجوع ظاهر
+}
+$("playBtn").addEventListener("click", playSong);
+$("enterBtn").addEventListener("click", () => {
     $("intro").classList.add("out");
     document.body.classList.remove("intro-on");
     setTimeout(() => { $("intro").hidden = true; }, 650);
@@ -222,18 +225,26 @@ if (CODE && !document.body.classList.contains("tv")) {
     }
     $("homeBtn").hidden = false;
   });
-  // زر الرجوع إلى صفحة البداية (البوستر والأنشودة)
-  $("homeBtn").addEventListener("click", async () => {
-    try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (_) {}
-    document.body.classList.remove("tv");
-    $("homeBtn").hidden = true;
-    $("intro").hidden = false;
-    document.body.classList.add("intro-on");
-    requestAnimationFrame(() => $("intro").classList.remove("out"));
-    window.scrollTo(0, 0);
-    if (hasSong) { song.volume = 1; if (song.paused) playSong(); }
-  });
+
+// الرجوع إلى صفحة البداية (البوستر والأنشودة): من الزر العلوي ومن شريط المعلم
+async function goHome() {
+  try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (_) {}
+  document.body.classList.remove("tv");
+  $("homeBtn").hidden = true;
+  $("intro").hidden = false;
+  document.body.classList.add("intro-on");
+  requestAnimationFrame(() => $("intro").classList.remove("out"));
+  window.scrollTo(0, 0);
+  if (hasSong) { song.volume = 1; if (song.paused) playSong(); }
 }
+$("homeBtn").addEventListener("click", goHome);
+$("homeBtn2").addEventListener("click", goHome);
+
+// الخروج من وضع العرض على الشاشة (حتى لو لم يعمل ملء الشاشة)
+$("tvExit").addEventListener("click", async () => {
+  try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (_) {}
+  document.body.classList.remove("tv");
+});
 $("musicBtn").addEventListener("click", () => { if (song.paused) playSong(); else song.pause(); });
 
 start();
