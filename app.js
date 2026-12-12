@@ -129,7 +129,7 @@ async function start() {
 
   $("board").hidden = false; $("fab").hidden = false;
   document.title = "جدارية يا مال العز — " + b.school;
-  const parts = [["المدرسة", b.school], ["إدارة التعليم", b.area], ["قائد المدرسة", b.principal], ["المعلم", b.teacher]].filter(x => x[1]);
+  const parts = [["المدرسة", b.school], ["إدارة التعليم", b.area], ["قائد المدرسة", b.principal], ["المعلم", b.teacher]].filter(x => x[1] && x[1] !== "—");
   $("info").innerHTML = parts.map(x => `<span>${x[0]}: <b>${esc(x[1])}</b></span>`).join("");
 
   $("chips").innerHTML = SUGG.map((s, i) => `<button type="button" class="chip" data-i="${i}">${esc(s.slice(0, 26))}…</button>`).join("");
