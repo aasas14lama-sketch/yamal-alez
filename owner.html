@@ -47,12 +47,12 @@ small{color:var(--muted)}
   <div id="app" hidden>
     <section class="box" style="margin-bottom:18px">
       <h2>رابط الطلب (ترسله لكل مشترٍ)</h2>
-      <p style="margin:0 0 10px">يعبّئ المشتري بياناته ويختار المقاس، ويرسل لك الطلب بالواتساب. افتح الرابط الذي في رسالته فتجد بياناته هنا جاهزة.</p>
-      <div class="acts"><button class="btn" type="button" id="copyOrder">نسخ رابط الطلب</button><a class="btn s" href="order.html" target="_blank" rel="noopener">معاينة</a></div>
+      <p id="orderHint" style="margin:0 0 10px">يعبّئ المشتري بياناته ويختار المقاس، ويرسل لك الطلب بالواتساب. افتح الرابط الذي في رسالته فتجد بياناته هنا جاهزة.</p>
+      <div class="acts"><button class="btn" type="button" id="copyOrder">نسخ رابط الطلب</button><a class="btn s" id="prevOrder" href="order.html" target="_blank" rel="noopener">معاينة</a></div>
     </section>
     <form class="box" id="create">
       <h2 id="formT">رابط جديد لمشترٍ</h2>
-      <p style="margin:0 0 10px">كل الخانات اختيارية: أي خانة تتركها فارغة لا تظهر في الجدارية ولا في البنر.</p>
+      <p id="optHint" style="margin:0 0 10px">كل الخانات اختيارية: أي خانة تتركها فارغة لا تظهر في الجدارية ولا في البنر.</p>
       <label for="cProd">المنتج</label><select id="cProd" style="font:inherit;font-size:16px;font-weight:700;min-height:48px;width:100%;padding:0 10px;margin-bottom:10px;border-radius:10px;border:1px solid #d7cbb0;background:#fff;color:inherit"><option value="">الجدارية مع البنر</option><option value="g">لعبة «ركّب الصورة» وحدها</option></select>
       <div class="grid2">
         <div><label for="cMin">الوزارة</label><input id="cMin" maxlength="25" value="وزارة التعليم"></div>
@@ -72,8 +72,8 @@ small{color:var(--muted)}
     </form>
 
     <section class="box" style="margin-top:18px">
-      <h2>الجداريات <small id="nBoards"></small></h2>
-      <p style="margin:0 0 10px"><a class="btn s" href="sizes/" target="_blank" rel="noopener">دليل مقاسات البنرات (للمشترين)</a></p>
+      <h2 id="listT">الجداريات <small id="nBoards"></small></h2>
+      <p id="guideP" style="margin:0 0 10px"><a class="btn s" href="sizes/" target="_blank" rel="noopener">دليل مقاسات البنرات (للمشترين)</a></p>
       <table><thead><tr><th>المشتري والمدرسة</th><th>الكلمات</th><th>التاريخ</th><th>إجراءات</th></tr></thead><tbody id="rows"></tbody></table>
       <p class="msg" id="listMsg" role="status"></p>
     </section>
@@ -101,7 +101,7 @@ let K = "", boards = [];
 let order = null;
 try {
   const o = new URLSearchParams(location.hash.slice(1)).get("o");
-  if (o) { const a = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(o.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)))); if (Array.isArray(a) && a.length === 8) order = a.map(x => String(x).slice(0, 80)); }
+  if (o) { const a = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(o.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)))); if (Array.isArray(a) && a.length >= 8) order = a.map(x => String(x).slice(0, 80)); }
 } catch (e) {}
 addEventListener("hashchange", () => { if (/[#&]o=/.test(location.hash)) location.reload(); });
 
@@ -113,10 +113,11 @@ function message(b, code, token, size) {
   const sz = SZ.find(s => s[0] === size);
   if (inf(b).game) return `السلام عليكم${hasT(b) ? " " + inf(b).teacher : ""}،\n` +
     `هذه لعبة «ركّب الصورة» لحملة يامال العز${inf(b).school ? "، الخاصة بـ " + inf(b).school : ""}.\n\n` +
+    `🔹 رابطك أنت لمشاهدة نتائج الطلاب — لا ترسله لأحد:\n${base}results.html#b=${code}&t=${token}\n\n` +
     `🧩 رابط اللعبة، أرسله لطلابك أو اعرضه على شاشة الفصل:\n${gameLink(code)}\n\n` +
     `طريقة اللعب:\n` +
-    `١- يختار الطالب المستوى: سهل أو متوسط أو صعب.\n` +
-    `٢- يضغط قطعة، ثم يضغط المكان الذي يريد نقلها إليه.\n` +
+    `١- يكتب الطالب اسمه وفصله ثم يلعب، فتصلك نتيجته. وفي الفصل اضغط «اللعب في الفصل بدون اسم».\n` +
+    `٢- يختار المستوى (سهل أو متوسط أو صعب)، ويضغط قطعة ثم يضغط المكان الذي يريد نقلها إليه.\n` +
     `٣- القطعة الصحيحة تثبت في مكانها حتى تكتمل الصورة.`;
   return `السلام عليكم${hasT(b) ? " " + inf(b).teacher : ""}،\n` +
     `هذه جدارية «يا مال العز» الخاصة ${inf(b).school ? "بـ " + inf(b).school : "بك"}.\n\n` +
@@ -130,20 +131,24 @@ function message(b, code, token, size) {
     `٤- لحذف كلمة: اضغط × على بطاقتها مرتين (من جهازك أنت فقط).`;
 }
 
+// p: المنتج المطلوب ("" جدارية، "g" لعبة). إن طلب المشتري الاثنين تُعبّأ اللعبة تلقائياً بعد توليد الجدارية
+function fillOrder(p) {
+  const [mi, ar, sc, tr, te, pr, pn, sz] = order;
+  $("cMin").value = mi; $("cArea").value = ar; $("cSchool").value = sc; $("cTeacher").value = te; $("cPrincipal").value = pn;
+  $("cTRole").value = tr === "معلمة" ? tr : "معلم"; $("cPRole").value = pr === "مديرة" ? pr : "مدير";
+  $("cProd").value = p; prod();
+  $("cSize").value = !p && SZ.some(s => s[0] === sz) ? sz : "";
+  $("formT").textContent = (p ? "طلب لعبة: " : "طلب جدارية: ") + sc;
+}
+
 async function enter() {
   if (!K) { $("denied").hidden = false; if (order) $("deniedText").textContent = "هذا الطلب يخص صاحب الجدارية فقط. إن كنت أنت صاحبها، فافتح رابطك الخاص مرة واحدة على هذا الجهاز ثم افتح الطلب من جديد."; return; }
   try {
     if (!(await rpc("owner_ok", { p_key: K }))) throw 1;
-    try { localStorage.setItem("yamal-owner", K); history.replaceState(null, "", location.pathname); } catch (e) {}
+    try { localStorage.setItem("yamal-owner", K); history.replaceState(null, "", location.pathname + (GAME ? "?game" : "")); } catch (e) {}
     $("app").hidden = false;
-    if (order) {
-      const [mi, ar, sc, tr, te, pr, pn, sz] = order;
-      $("cMin").value = mi; $("cArea").value = ar; $("cSchool").value = sc; $("cTeacher").value = te; $("cPrincipal").value = pn;
-      $("cTRole").value = tr === "معلمة" ? tr : "معلم"; $("cPRole").value = pr === "مديرة" ? pr : "مدير";
-      $("cSize").value = SZ.some(s => s[0] === sz) ? sz : "";
-      $("formT").textContent = "طلب جديد: " + sc; $("createMsg").className = "msg ok"; $("createMsg").textContent = "راجع البيانات ثم اضغط «توليد الرابط».";
-      $("create").scrollIntoView();
-    }
+    if (order) fillOrder(order[8] === "g" ? "g" : "");
+if (order) { $("createMsg").className = "msg ok"; $("createMsg").textContent = "راجع البيانات ثم اضغط «توليد الرابط»." + (order[8] === "b" ? " المشتري طلب الاثنين: ولّد الجدارية أولاً ثم اللعبة." : ""); $("create").scrollIntoView(); }
     list();
   } catch (e) {
     $("denied").hidden = false;
@@ -154,7 +159,7 @@ async function enter() {
 
 async function list() {
   try {
-    boards = (await rpc("owner_list_boards", { p_key: K })) || [];
+    boards = ((await rpc("owner_list_boards", { p_key: K })) || []).filter(b => !GAME || inf(b).game);
     $("nBoards").textContent = "(" + boards.length + ")";
     $("rows").innerHTML = boards.length ? boards.map(b => `<tr class="${b.active ? "" : "off"}">
       <td><b>${hasT(b) ? esc(inf(b).teacher) : "بدون اسم معلم"}</b><br>${esc(inf(b).school || "بدون اسم مدرسة")}${inf(b).area ? "<br><small>" + esc(inf(b).area) + "</small>" : ""}${inf(b).game ? "<br><small>🧩 لعبة ركّب الصورة</small>" : ""}${b.active ? "" : "<br><small>موقوفة</small>"}</td>
@@ -163,10 +168,11 @@ async function list() {
       <td><div class="acts">
         <a class="btn s" href="${esc(inf(b).game ? gameLink(b.code) : studentLink(b.code))}" target="_blank" rel="noopener">عرض</a>
         ${inf(b).game ? "" : `<a class="btn s" href="banner.html#b=${esc(b.code)}" target="_blank" rel="noopener">بنر للطباعة</a>`}
+        ${inf(b).game ? `<a class="btn s" href="results.html#b=${esc(b.code)}&t=${esc(b.token)}" target="_blank" rel="noopener">النتائج</a>` : ""}
         <button class="btn s" data-a="edit" data-c="${esc(b.code)}">تعديل</button>
         <button class="btn s" data-a="msg" data-c="${esc(b.code)}">رسالة المشتري</button>
         <button class="btn s" data-a="${b.active ? "stop" : "go"}" data-c="${esc(b.code)}">${b.active ? "إيقاف" : "تفعيل"}</button>
-      </div></td></tr>`).join("") : `<tr><td colspan="4">لا توجد جداريات بعد. ولّد أول رابط من الأعلى.</td></tr>`;
+      </div></td></tr>`).join("") : `<tr><td colspan="4">لا توجد روابط بعد. ولّد أول رابط من الأعلى.</td></tr>`;
     $("listMsg").textContent = "";
   } catch (e) { $("listMsg").className = "msg err"; $("listMsg").textContent = "تعذّر تحميل القائمة."; }
 }
@@ -181,12 +187,22 @@ function showResult(b, code, token, note, size) {
 }
 
 // تعديل جدارية موجودة: الرابط والباركود والكلمات تبقى كما هي
+// صفحة اللعبة وحدها: owner.html?game
+const GAME = new URLSearchParams(location.search).has("game");
+if (GAME) {
+  document.title = "توليد روابط لعبة ركّب الصورة";
+  document.querySelector("header h1").textContent = "توليد روابط لعبة «ركّب الصورة»";
+  $("cProd").value = "g"; $("cProd").hidden = true; document.querySelector("label[for=cProd]").hidden = true;
+  $("prevOrder").href = "order.html?game"; $("sizeBox").hidden = true; $("guideP").hidden = true; $("orderHint").textContent = "يعبّئ المشتري بياناته ويرسل لك الطلب بالواتساب. افتح الرابط الذي في رسالته فتجد بياناته جاهزة.";
+  $("optHint").textContent = "كل الخانات اختيارية. اسم المدرسة فقط هو الذي يظهر أعلى اللعبة.";
+  $("listT").firstChild.textContent = "الألعاب ";
+}
 let editing = null;
 function prod() { $("sizeBox").hidden = !!editing || $("cProd").value === "g"; }
 $("cProd").addEventListener("change", prod);
 function editMode(b) {
   editing = b;
-  const i = b ? inf(b) : { ministry: "وزارة التعليم", tRole: "معلم", pRole: "مدير" };
+  const i = b ? inf(b) : { game: GAME, ministry: "وزارة التعليم", tRole: "معلم", pRole: "مدير" };
   $("cMin").value = i.ministry || ""; $("cSchool").value = i.school || ""; $("cArea").value = (i.area || "").replace(/^إدارة التعليم: /, "");
   $("cTeacher").value = i.teacher || ""; $("cPrincipal").value = i.principal || "";
   $("cTRole").value = i.tRole; $("cPRole").value = i.pRole; $("cProd").value = i.game ? "g" : ""; prod();
@@ -223,12 +239,16 @@ $("create").addEventListener("submit", async e => {
     showResult(b, r.code, r.token, "وُلّد الرابط. انسخ الرسالة وأرسلها للمشتري.", $("cSize").value);
     $("cSize").value = ""; $("formT").textContent = "رابط جديد لمشترٍ";
     ["cTeacher", "cSchool", "cArea", "cPrincipal"].forEach(id => $(id).value = "");
+    if (order && order[8] === "b" && !b.area.endsWith("|g")) {   // بقيت اللعبة من الطلب نفسه
+      order[8] = ""; fillOrder("g");
+      $("createMsg").textContent = "وُلّدت الجدارية. أرسل رسالتها للمشتري أولاً، ثم اضغط «توليد الرابط» مرة ثانية للعبة.";
+    }
     list();
   } catch (err) { $("createMsg").className = "msg err"; $("createMsg").textContent = "لم يُولَّد الرابط، حاول مرة أخرى."; }
 });
 
 $("copyOrder").addEventListener("click", async () => {
-  const l = base + "order.html";
+  const l = base + "order.html" + (GAME ? "?game" : "");
   try { await navigator.clipboard.writeText(l); $("copyOrder").textContent = "نُسخ ✓"; } catch (e) { prompt("انسخ الرابط:", l); }
   setTimeout(() => $("copyOrder").textContent = "نسخ رابط الطلب", 2500);
 });
