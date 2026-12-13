@@ -8,7 +8,7 @@ const DEMO = /(^|[#&])demo\b/.test(location.hash);
 const demoPosts = ["شكرًا لكم يا حماة الوطن، أنتم العزّ والفخر.","ننام آمنين لأنكم ساهرون على حدودنا.","يا مال العز.. أنتم الدرع الحصين لوطننا الغالي.","دعواتنا لكم أن يحفظكم الله ويردّكم سالمين.","أنتم قدوتنا في الشجاعة والتضحية.","فخورون بكم يا أبطال الوطن."]
   .map((m, i) => ({ id: i + 1, name: ["سارة","محمد","ريم","عبدالله","لمى","فهد"][i], message: m, created_at: new Date().toISOString() })).reverse();
 const rpc = DEMO ? async (fn, a) => {
-  if (fn === "get_board") return [{ teacher: "معلمة|أ. اسم المعلمة", school: "اسم المدرسة", area: "وزارة التعليم|إدارة التعليم بالمنطقة", principal: "مديرة|أ. اسم المديرة" }];
+  if (fn === "get_board") return [{ teacher: "معلمة|أ. اسم المعلمة", school: "اسم المدرسة", area: "وزارة التعليم|إدارة التعليم بالمنطقة|+", principal: "مديرة|أ. اسم المديرة" }];
   if (fn === "get_posts") return demoPosts.map(p => ({ ...p, total: demoPosts.length }));
   if (fn === "get_posts_after") return [];
   if (fn === "get_total") return demoPosts.length;
@@ -24,6 +24,7 @@ const hex = (s, n) => (s || "").toLowerCase().replace(/[^a-f0-9]/g, "").slice(0,
 let h; try { h = new URLSearchParams(location.hash.slice(1)); } catch (e) { h = new URLSearchParams(); }
 const CODE = DEMO ? "demo" : hex(h.get("b"), 32);
 const TKEY = "yamal-t-" + CODE;
+const ADD = h.get("add") === "1";   // قادم من نشاط: تُفتح خانة الكتابة مباشرة بلا شاشة الافتتاح
 let token = hex(h.get("t"), 64);
 if (CODE && token) {
   try { localStorage.setItem(TKEY, token); } catch (e) {}
@@ -133,6 +134,9 @@ async function start() {
   const parts = [["", inf.ministry], ["", inf.area], ["المدرسة: ", inf.school], [inf.pRole + " المدرسة: ", inf.principal], ["ال" + inf.tRole + ": ", inf.teacher]].filter(x => x[1]);
   $("info").innerHTML = parts.map(x => `<span>${x[0]}<b>${esc(x[1])}</b></span>`).join("");
 
+  $("acts").hidden = !inf.acts;
+  $("actPuzzle").href = "puzzle.html#" + (DEMO ? "demo" : "b=" + CODE);
+
   $("chips").innerHTML = SUGG.map((s, i) => `<button type="button" class="chip" data-i="${i}">${esc(s.slice(0, 26))}…</button>`).join("");
   $("chips").addEventListener("click", e => { const c = e.target.closest(".chip"); if (c) { $("mText").value = SUGG[c.dataset.i]; $("mText").focus(); } });
   try { $("mName").value = localStorage.getItem("yamal-name") || ""; } catch (_) {}
@@ -154,6 +158,7 @@ async function start() {
     } catch (_) { card.style.opacity = ""; }
   });
 
+  if (ADD) openAdd();
   load();
   // شاشة المعلم والعرض تتحدث كل ٨ ثوانٍ، وجوالات الطلاب كل ١٥ ثانية
   setInterval(tick, (token || document.body.classList.contains("tv")) ? 8000 : 15000);
@@ -206,7 +211,7 @@ async function playSong() {
 song.addEventListener("play", setMusicBtn);
 song.addEventListener("pause", setMusicBtn);
 
-if (CODE && !document.body.classList.contains("tv")) {
+if (CODE && !ADD && !document.body.classList.contains("tv")) {
   $("intro").hidden = false;
   document.body.classList.add("intro-on");
   song.volume = 1;
