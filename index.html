@@ -90,6 +90,7 @@ textarea{min-height:120px;resize:vertical}
 body.tv .tvexit{display:block}
 .page{padding-top:max(clamp(16px,3vw,36px),70px)}
 body.intro-on{overflow:hidden}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0 0}.acts .btn{display:inline-flex;align-items:center;text-decoration:none}
 [hidden]{display:none!important}
 body.tv .fab,body.tv .tbar{display:none!important}
 @media(max-width:600px){.head{grid-template-columns:1fr}.head svg{display:none}.grid{grid-template-columns:1fr 1fr;gap:22px 10px}.card,.add{min-height:120px}.card{padding:26px 10px 10px}.card p{font-size:14px}.add{font-size:15px}.add .plus{width:46px;height:46px;font-size:30px}}
@@ -133,6 +134,7 @@ body.tv .fab,body.tv .tbar{display:none!important}
 
   <div id="board" hidden>
     <div class="info" id="info"></div>
+    <nav class="acts" id="acts" aria-label="أنشطة الحملة" hidden><a class="btn" id="actPuzzle">🧩 ركّب الصورة</a></nav>
 
     <div class="tbar" id="tbar" hidden>
       <p>أنت تفتح الجدارية بصفتك المعلم: تستطيع حذف أي كلمة بالضغط على ×</p>
@@ -185,7 +187,7 @@ body.tv .fab,body.tv .tbar{display:none!important}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="config.js?v=10"></script>
-<script src="app.js?v=8"></script>
+<script src="config.js?v=11"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>
