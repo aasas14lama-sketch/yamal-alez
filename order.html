@@ -60,7 +60,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     </div>
   </form>
 </main>
-<script src="config.js?v=9"></script>
+<script src="config.js?v=10"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -86,7 +86,7 @@ function order() {
 $("f").addEventListener("submit", e => {
   e.preventDefault();
   const t = order(); if (!t) return;
-  $("msg").className = "msg"; $("msg").textContent = "اختر محادثتنا في الواتساب ثم اضغط إرسال.";
+  $("msg").className = "msg"; $("msg").textContent = "سيفتح الواتساب، اضغط إرسال ليصلنا طلبك.";
   location.href = "https://wa.me/" + (window.YAMAL.whatsapp || "") + "?text=" + encodeURIComponent(t);
 });
 $("copy").addEventListener("click", async () => {
