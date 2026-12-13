@@ -33,6 +33,7 @@ small{color:var(--muted)}
 .acts{display:flex;flex-wrap:wrap;gap:6px}
 [hidden]{display:none!important}
 @media(max-width:700px){.grid2{grid-template-columns:1fr}thead{display:none}tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}td{border:0;padding:3px 0}td.num{text-align:start}td.num::before{content:"عدد الكلمات: "}}
+.pick{display:flex;gap:6px}.pick input{flex:1}.pick select{font:inherit;font-size:16px;padding:0 8px;min-height:44px;border-radius:10px;border:1px solid #d7cbb0;background:#fff;color:inherit}
 </style>
 </head>
 <body>
@@ -46,11 +47,13 @@ small{color:var(--muted)}
   <div id="app" hidden>
     <form class="box" id="create">
       <h2>رابط جديد لمشترٍ</h2>
+      <p style="margin:0 0 10px">كل الخانات اختيارية: أي خانة تتركها فارغة لا تظهر في الجدارية ولا في البنر.</p>
       <div class="grid2">
-        <div><label for="cTeacher">اسم المعلم أو المعلمة (اختياري، اتركه فارغاً لإخفائه)</label><input id="cTeacher" maxlength="60" placeholder="مثال: أ. نورة الحربي"></div>
-        <div><label for="cSchool">اسم المدرسة</label><input id="cSchool" maxlength="80" required placeholder="مثال: الابتدائية العاشرة"></div>
-        <div><label for="cArea">إدارة التعليم</label><input id="cArea" maxlength="80" placeholder="مثال: الإدارة العامة للتعليم بمنطقة المدينة"></div>
-        <div><label for="cPrincipal">اسم قائد أو قائدة المدرسة</label><input id="cPrincipal" maxlength="60" placeholder="مثال: أ. سارة العتيبي"></div>
+        <div><label for="cMin">الوزارة</label><input id="cMin" maxlength="25" value="وزارة التعليم"></div>
+        <div><label for="cTeacher">المعلم أو المعلمة</label><div class="pick"><select id="cTRole"><option>معلم</option><option>معلمة</option></select><input id="cTeacher" maxlength="50" placeholder="الاسم"></div></div>
+        <div><label for="cSchool">اسم المدرسة</label><input id="cSchool" maxlength="80" placeholder="مثال: الابتدائية العاشرة"></div>
+        <div><label for="cArea">إدارة التعليم</label><input id="cArea" maxlength="54" placeholder="مثال: الإدارة العامة للتعليم بمنطقة المدينة"></div>
+        <div><label for="cPrincipal">مدير أو مديرة المدرسة</label><div class="pick"><select id="cPRole"><option>مدير</option><option>مديرة</option></select><input id="cPrincipal" maxlength="50" placeholder="الاسم"></div></div>
       </div>
       <button class="btn" style="margin-top:14px">توليد الرابط</button>
       <p class="msg" id="createMsg" role="status"></p>
@@ -68,7 +71,7 @@ small{color:var(--muted)}
     </section>
   </div>
 </main>
-<script src="config.js?v=6"></script>
+<script src="config.js?v=8"></script>
 <script>
 {
 const rpc = window.yamalRpc;
@@ -80,7 +83,8 @@ const bannerLink = code => base + "banner.html#b=" + code;
 const teacherLink = (code, t) => base + "#b=" + code + "&t=" + t;
 // اسم المعلم اختياري: إن تُرك فارغاً يُحفظ بعلامة «—» ولا يظهر في الجدارية
 const NO_T = "—";
-const hasT = b => !!b.teacher && b.teacher !== NO_T;
+const hasT = b => !!inf(b).teacher;
+const inf = b => window.yamalInfo(b);
 let K = "", boards = [];
 
 // المفتاح يأتي من الرابط أول مرة، ثم يُحفظ في هذا الجهاز
@@ -88,9 +92,9 @@ try { K = new URLSearchParams(location.hash.slice(1)).get("k") || localStorage.g
 K = K.replace(/[^a-f0-9]/gi, "");
 
 function message(b, code, token) {
-  return `السلام عليكم${hasT(b) ? " " + b.teacher : ""}،\n` +
-    `هذه جدارية «يا مال العز» الخاصة بـ ${b.school}.\n\n` +
-    `🔹 رابطك أنت (المعلم) — لا ترسله لأحد، ومنه تحذف أي كلمة غير مناسبة:\n${teacherLink(code, token)}\n\n` +
+  return `السلام عليكم${hasT(b) ? " " + inf(b).teacher : ""}،\n` +
+    `هذه جدارية «يا مال العز» الخاصة ${inf(b).school ? "بـ " + inf(b).school : "بك"}.\n\n` +
+    `🔹 رابطك أنت لمتابعة الكلمات — لا ترسله لأحد، ومنه تحذف أي كلمة غير مناسبة:\n${teacherLink(code, token)}\n\n` +
     `🔹 رابط الطلاب — أرسله لطلابك أو اعرض رمز QR من داخل الجدارية:\n${studentLink(code)}\n\n` +
     `🔹 بنر جاهز للطباعة باسم مدرستك وفيه باركود الجدارية (افتحه من الكمبيوتر):\n${bannerLink(code)}\n\n` +
     `طريقة الاستخدام:\n` +
@@ -119,7 +123,7 @@ async function list() {
     boards = (await rpc("owner_list_boards", { p_key: K })) || [];
     $("nBoards").textContent = "(" + boards.length + ")";
     $("rows").innerHTML = boards.length ? boards.map(b => `<tr class="${b.active ? "" : "off"}">
-      <td><b>${hasT(b) ? esc(b.teacher) : "بدون اسم معلم"}</b><br>${esc(b.school)}${b.area ? "<br><small>" + esc(b.area) + "</small>" : ""}${b.active ? "" : "<br><small>موقوفة</small>"}</td>
+      <td><b>${hasT(b) ? esc(inf(b).teacher) : "بدون اسم معلم"}</b><br>${esc(inf(b).school || "بدون اسم مدرسة")}${inf(b).area ? "<br><small>" + esc(inf(b).area) + "</small>" : ""}${b.active ? "" : "<br><small>موقوفة</small>"}</td>
       <td class="num">${Number(b.posts)}</td>
       <td><small>${esc(new Date(b.created_at).toLocaleDateString("ar-SA"))}</small></td>
       <td><div class="acts">
@@ -142,7 +146,10 @@ function showResult(b, code, token, note) {
 $("create").addEventListener("submit", async e => {
   e.preventDefault();
   const b = { teacher: $("cTeacher").value.trim(), school: $("cSchool").value.trim(), area: $("cArea").value.trim(), principal: $("cPrincipal").value.trim() };
-  if (!b.school) return;
+  ["teacher", "principal"].forEach((k, i) => { const n = b[k].replace(/\|/g, " ").trim(); b[k] = n ? $(i ? "cPRole" : "cTRole").value + "|" + n : ""; });
+  const ministry = $("cMin").value.trim();
+  b.area = b.area.replace(/\|/g, " "); if (ministry) b.area = ministry.replace(/\|/g, " ") + "|" + b.area;
+  if (!b.school) b.school = NO_T;
   $("createMsg").className = "msg"; $("createMsg").textContent = "جارٍ التوليد…";
   try {
     const r = ((await rpc("owner_create_board", { p_key: K, p_teacher: b.teacher || NO_T, p_school: b.school, p_area: b.area, p_principal: b.principal })) || [])[0];
@@ -163,7 +170,7 @@ $("rows").addEventListener("click", async e => {
   const btn = e.target.closest("button[data-a]"); if (!btn) return;
   const b = boards.find(x => x.code === btn.dataset.c); if (!b) return;
   if (btn.dataset.a === "msg") {
-    showResult(b, b.code, b.token, "رسالة " + (hasT(b) ? b.teacher : b.school) + " بالأعلى، انسخها وأرسلها.");
+    showResult(b, b.code, b.token, "رسالة " + (hasT(b) ? inf(b).teacher : inf(b).school || "المشتري") + " بالأعلى، انسخها وأرسلها.");
     window.scrollTo({ top: 0, behavior: "smooth" });
     return;
   }
