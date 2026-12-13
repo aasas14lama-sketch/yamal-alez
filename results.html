@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>نتائج الطلاب — ركّب الصورة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#145a5d;--ink:#12302e;--paper:#f7f1e3;--line:#d7cbb0;--gold:#d4a72c}
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--ink);font:500 17px/1.5 Tajawal,"Segoe UI",Tahoma,sans-serif}
+header{background:linear-gradient(180deg,#145a5d,#1f5c58);color:#fff;text-align:center;padding:18px 16px}
+h1{font:700 42px/1.35 "Aref Ruqaa",serif}
+main{max-width:960px;margin:auto;padding:18px 14px 60px}
+.box{background:#fffdf7;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+h2{font-size:21px;color:var(--teal);margin-bottom:6px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+button,a.b,select{font:700 16px Tajawal,sans-serif;min-height:46px;padding:0 16px;border-radius:11px;border:1.5px solid var(--teal);background:transparent;color:var(--teal);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+button.p{background:var(--teal);color:#fff}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{text-align:start;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--teal);font-size:15px}td:first-child{white-space:normal;font-weight:700;min-width:130px}
+.del{border-color:#a3211a;color:#a3211a;min-height:38px;padding:0 12px;font-size:14px}
+.msg{padding:18px 0;text-align:center}
+[hidden]{display:none!important}
+@media print{header{background:none;color:#000;padding:0}.noprint{display:none!important}.box{border:0;padding:0}body{background:none}}
+</style>
+</head>
+<body>
+<header><h1>ركّب الصورة</h1><p id="school">نتائج الطلاب</p></header>
+<main>
+  <p class="box msg" id="off" hidden></p>
+  <div id="app" hidden>
+    <section class="box noprint">
+      <h2>إرسال اللعبة</h2>
+      <p>أرسل هذا الرابط للطلاب: يكتب الطالب اسمه وفصله ويلعب، فتظهر نتيجته هنا. صفحة النتائج هذه لا ترسلها لأحد.</p>
+      <div class="acts"><button class="p" id="copy">نسخ رابط الطلاب</button><a class="b" id="play" target="_blank" rel="noopener">اللعب في الفصل بدون اسم</a></div>
+    </section>
+    <section class="box">
+      <h2>النتائج (<span id="n">٠</span>)</h2>
+      <div class="acts noprint"><label for="cls">الفصل</label><select id="cls"><option value="">كل الفصول</option></select><button id="print">طباعة</button><button class="del" id="clear" style="min-height:46px">مسح كل النتائج</button></div>
+      <div class="wrap"><table><thead><tr><th>الاسم</th><th>الفصل</th><th>المستوى</th><th>الوقت</th><th>الحركات</th><th>التاريخ</th><th class="noprint"></th></tr></thead><tbody id="rows"></tbody></table></div>
+      <p class="msg" id="empty" hidden>لا توجد نتائج بعد. أرسل رابط الطلاب وستظهر النتائج هنا تلقائياً.</p>
+    </section>
+  </div>
+</main>
+<script src="config.js?v=12"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ar = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+const h = new URLSearchParams(location.hash.slice(1)), hex = (s, n) => (s || "").toLowerCase().replace(/[^a-f0-9]/g, "").slice(0, n);
+const DEMO = /(^|[#&])demo\b/.test(location.hash), CODE = hex(h.get("b"), 32), T = hex(h.get("t"), 64);
+const LV = { 3: "سهل", 4: "متوسط", 5: "صعب" };
+let demo = [["سارة أحمد", "٣/أ", 4, 21, 95], ["ريم خالد", "٣/أ", 3, 9, 41], ["لمى سعد", "٣/ب", 3, 8, 38], ["نورة علي", "٣/ب", 5, 37, 214]].map(([name, cls, n, m, s], i) => ({ id: i + 1, name, cls, data: { n, m, s }, created_at: new Date(Date.now() - i * 6e5).toISOString() }));
+const rpc = DEMO ? async (f, a) => { if (f === "delete_result") { demo = a.p_id == null ? [] : demo.filter(x => x.id !== a.p_id); return true; } return f === "get_results" ? demo : f === "is_teacher" ? true : [{ school: "اسم المدرسة" }]; } : window.yamalRpc;
+const game = new URL("puzzle.html", location.href.split(/[?#]/)[0]).href + (DEMO ? "#demo" : "#b=" + CODE);
+let list = [], shown = "";
+
+function draw() {
+  const classes = [...new Set(list.map(r => r.cls).filter(Boolean))].sort(), cur = $("cls").value;
+  $("cls").innerHTML = `<option value="">كل الفصول</option>` + classes.map(c => `<option>${esc(c)}</option>`).join("");
+  $("cls").value = classes.includes(cur) ? cur : "";
+  const rows = list.filter(r => !$("cls").value || r.cls === $("cls").value);
+  $("n").textContent = ar(rows.length); $("empty").hidden = rows.length > 0;
+  $("rows").innerHTML = rows.map(r => {
+    const d = r.data || {}, s = Number(d.s) || 0;
+    return `<tr><td>${esc(r.name)}</td><td>${esc(r.cls || "—")}</td><td>${LV[d.n] || "—"}</td><td>${ar(Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"))}</td><td>${ar(Number(d.m) || 0)}</td><td>${esc(new Date(r.created_at).toLocaleString("ar-SA", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }))}</td><td class="noprint"><button class="del" data-id="${Number(r.id)}">حذف</button></td></tr>`;
+  }).join("");
+}
+async function load() {
+  if (document.hidden) return;
+  try { const l = (await rpc("get_results", { p_code: CODE, p_token: T })) || [], k = JSON.stringify(l); if (k !== shown) { list = l; shown = k; draw(); } } catch (e) {}
+}
+// ضغطتان للحذف حتى لا يُحذف شيء بالخطأ
+async function del(btn, id, label) {
+  if (btn.dataset.sure !== "1") { btn.dataset.sure = "1"; btn.textContent = "اضغط مرة ثانية للحذف"; setTimeout(() => { if (btn.isConnected) { btn.dataset.sure = ""; btn.textContent = label; } }, 3500); return; }
+  btn.dataset.sure = ""; btn.textContent = label;
+  try { await rpc("delete_result", { p_code: CODE, p_token: T, p_id: id }); await load(); } catch (e) {}
+}
+$("rows").addEventListener("click", e => { const b = e.target.closest(".del"); if (b) del(b, Number(b.dataset.id), "حذف"); });
+$("clear").addEventListener("click", () => del($("clear"), null, "مسح كل النتائج"));
+$("cls").addEventListener("change", draw);
+$("print").addEventListener("click", () => print());
+$("play").href = game + "&class=1";
+$("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(game); $("copy").textContent = "نُسخ ✓"; } catch (e) { prompt("انسخ الرابط:", game); } setTimeout(() => $("copy").textContent = "نسخ رابط الطلاب", 2500); });
+
+const off = t => { $("off").textContent = t; $("off").hidden = false; };
+(async () => {
+  try {
+    if (!DEMO && !(CODE && T && await rpc("is_teacher", { p_code: CODE, p_token: T }))) { off("هذه الصفحة للمعلم فقط. افتحها من رابط النتائج كاملاً كما وصلك."); return; }
+    const b = ((await rpc("get_board", { p_code: CODE })) || [])[0];
+    if (b) $("school").textContent = "نتائج الطلاب" + (window.yamalInfo(b).school ? " — " + window.yamalInfo(b).school : "");
+  } catch (e) { off("تعذّر الاتصال. تأكد من الإنترنت ثم أعد تحميل الصفحة."); return; }
+  $("app").hidden = false; draw(); load();
+  setInterval(load, 12000); document.addEventListener("visibilitychange", load);
+})();
+}
+</script>
+</body>
+</html>
