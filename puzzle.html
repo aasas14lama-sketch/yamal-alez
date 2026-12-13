@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ركّب الصورة — يا مال العز</title>
+<link rel="preload" as="image" href="puzzle.jpg">
 <meta name="description" content="لعبة تركيب صورة حملة يا مال العز للطلاب، بثلاثة مستويات.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
@@ -128,7 +129,10 @@ const off = t => { $("off").textContent = t; $("off").hidden = false; };
       $("school").textContent = inf.school;
     } catch (e) { off("تعذّر الاتصال. تأكد من الإنترنت ثم أعد تحميل الصفحة."); return; }
   } else $("school").textContent = "اسم المدرسة";
-  $("game").hidden = false; start(3);
+  const pic = new Image(); pic.src = "puzzle.jpg";
+  off("جارٍ تجهيز الصورة…");
+  try { await pic.decode(); } catch (e) { off("تعذّر تحميل الصورة. تأكد من الإنترنت ثم أعد تحميل الصفحة."); return; }
+  $("off").hidden = true; $("game").hidden = false; start(3);
 })();
 }
 </script>
