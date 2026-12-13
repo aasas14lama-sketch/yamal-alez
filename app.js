@@ -8,7 +8,7 @@ const DEMO = /(^|[#&])demo\b/.test(location.hash);
 const demoPosts = ["شكرًا لكم يا حماة الوطن، أنتم العزّ والفخر.","ننام آمنين لأنكم ساهرون على حدودنا.","يا مال العز.. أنتم الدرع الحصين لوطننا الغالي.","دعواتنا لكم أن يحفظكم الله ويردّكم سالمين.","أنتم قدوتنا في الشجاعة والتضحية.","فخورون بكم يا أبطال الوطن."]
   .map((m, i) => ({ id: i + 1, name: ["سارة","محمد","ريم","عبدالله","لمى","فهد"][i], message: m, created_at: new Date().toISOString() })).reverse();
 const rpc = DEMO ? async (fn, a) => {
-  if (fn === "get_board") return [{ teacher: "أ. اسم المعلمة", school: "اسم المدرسة", area: "إدارة التعليم", principal: "أ. اسم القائدة" }];
+  if (fn === "get_board") return [{ teacher: "معلمة|أ. اسم المعلمة", school: "اسم المدرسة", area: "وزارة التعليم|إدارة التعليم بالمنطقة", principal: "مديرة|أ. اسم المديرة" }];
   if (fn === "get_posts") return demoPosts.map(p => ({ ...p, total: demoPosts.length }));
   if (fn === "get_posts_after") return [];
   if (fn === "get_total") return demoPosts.length;
@@ -128,9 +128,10 @@ async function start() {
   if (!b) { landing("الرابط غير صحيح", "هذا الرابط لا يخص أي جدارية فعّالة. تأكد من نسخه كاملاً، أو تواصل مع معلمك."); return; }
 
   $("board").hidden = false; $("fab").hidden = false;
-  document.title = "جدارية يا مال العز — " + b.school;
-  const parts = [["المدرسة", b.school], ["إدارة التعليم", b.area], ["قائد المدرسة", b.principal], ["المعلم", b.teacher]].filter(x => x[1] && x[1] !== "—");
-  $("info").innerHTML = parts.map(x => `<span>${x[0]}: <b>${esc(x[1])}</b></span>`).join("");
+  const inf = window.yamalInfo(b);
+  document.title = "جدارية يا مال العز" + (inf.school ? " — " + inf.school : "");
+  const parts = [["", inf.ministry], ["", inf.area], ["المدرسة: ", inf.school], [inf.pRole + " المدرسة: ", inf.principal], ["ال" + inf.tRole + ": ", inf.teacher]].filter(x => x[1]);
+  $("info").innerHTML = parts.map(x => `<span>${x[0]}<b>${esc(x[1])}</b></span>`).join("");
 
   $("chips").innerHTML = SUGG.map((s, i) => `<button type="button" class="chip" data-i="${i}">${esc(s.slice(0, 26))}…</button>`).join("");
   $("chips").addEventListener("click", e => { const c = e.target.closest(".chip"); if (c) { $("mText").value = SUGG[c.dataset.i]; $("mText").focus(); } });
