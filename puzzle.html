@@ -40,6 +40,11 @@ h1{font:700 clamp(38px,7vw,58px)/1.3 "Aref Ruqaa",serif}
 #win .lv{margin-top:14px}
 #win button{border-color:var(--teal);color:var(--teal)}#win .gold{color:var(--g3);border-color:var(--gold)}
 .msg{max-width:560px;margin:60px auto;background:#0004;border-radius:16px;padding:26px;font-size:20px}
+.who{max-width:420px;margin:22px auto 0;background:var(--sand);color:var(--ink);border-radius:18px;padding:20px 18px;display:grid;gap:8px;text-align:start}
+.who label{font-weight:700}.who input{font:500 18px Tajawal,sans-serif;min-height:50px;width:100%;padding:8px 12px;border-radius:10px;border:1px solid #b9ad90;background:#fff;color:var(--ink)}
+.who input:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.who button{width:100%}.who #anon{border-color:var(--teal);color:var(--teal)}.werr{color:#a3211a;font-weight:700;min-height:1.5em}
+#sent{font-weight:700;color:var(--teal)}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
@@ -48,6 +53,13 @@ h1{font:700 clamp(38px,7vw,58px)/1.3 "Aref Ruqaa",serif}
 <h1>ركّب الصورة</h1>
 <p class="school" id="school"></p>
 <p class="msg" id="off" hidden></p>
+<form class="who" id="who" hidden novalidate>
+  <label for="nm">الاسم</label><input id="nm" maxlength="50" autocomplete="off" placeholder="اكتب اسمك">
+  <label for="cl">الفصل</label><input id="cl" maxlength="30" autocomplete="off" placeholder="مثال: ٣/أ">
+  <p class="werr" id="werr" role="alert"></p>
+  <button class="gold">ابدأ اللعب</button>
+  <button type="button" id="anon">اللعب في الفصل بدون اسم</button>
+</form>
 <main id="game" hidden>
   <div class="lv" id="lv">
     <button type="button" data-n="3">سهل</button><button type="button" data-n="4">متوسط</button><button type="button" data-n="5">صعب</button>
@@ -59,6 +71,7 @@ h1{font:700 clamp(38px,7vw,58px)/1.3 "Aref Ruqaa",serif}
   <section id="win" hidden aria-live="polite">
     <h2>أحسنت، اكتملت الصورة!</h2>
     <p id="res"></p>
+    <p id="sent" role="status"></p><button type="button" id="resend" hidden>إعادة إرسال النتيجة</button>
     <p><b>شكرًا لمن يقف على الجبهات حاميًا لهذه البلاد..</b></p>
     <div class="lv"><button type="button" class="gold" id="next">المستوى التالي</button><button type="button" id="again">العب مرة أخرى</button></div>
   </section>
@@ -70,6 +83,26 @@ const $ = id => document.getElementById(id);
 const ar = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
 const DEMO = /(^|[#&])demo\b/.test(location.hash);
 const CODE = (new URLSearchParams(location.hash.slice(1)).get("b") || "").toLowerCase().replace(/[^a-f0-9]/g, "").slice(0, 32);
+
+let player = null, toT = "المعلم", last = null;   // player: {name, cls} أو null للعب بدون اسم
+async function sendResult() {
+  if (!player || !last) { $("sent").textContent = ""; return; }
+  $("resend").hidden = true; $("sent").textContent = "جارٍ إرسال النتيجة…";
+  const mine = last;
+  try {
+    if (!DEMO && !(await window.yamalRpc("add_result", { p_code: CODE, p_kind: "puzzle", p_name: player.name, p_cls: player.cls, p_data: mine }))) throw 0;
+    $("sent").textContent = `وصلت نتيجة ${player.name} إلى ${toT} ✓`;
+  } catch (e) { $("sent").textContent = "لم تصل النتيجة. تأكد من الإنترنت ثم أعد الإرسال."; $("resend").hidden = false; }
+}
+$("resend").addEventListener("click", sendResult);
+function play() { $("who").hidden = true; $("game").hidden = false; start(3); scrollTo(0, 0); }
+$("who").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("nm").value.trim(), cls = $("cl").value.trim();
+  if (!name || !cls) { $("werr").textContent = name ? "اكتب فصلك." : "اكتب اسمك."; $(name ? "cl" : "nm").focus(); return; }
+  player = { name, cls }; play();
+});
+$("anon").addEventListener("click", () => { player = null; play(); });
 
 let n = 3, at = [], sel = -1, moves = 0, t0 = 0, clock = 0, over = false;
 const clk = () => { const s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0; return ar(String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0")); };
@@ -106,7 +139,9 @@ function finish() {
   over = true; clearInterval(clock); $("time").textContent = clk();
   $("bd").classList.add("done"); $("how").hidden = true;
   $("res").textContent = `الوقت ${clk()}، وعدد الحركات ${ar(moves)}.`;
+  last = { n, m: moves, s: Math.round((Date.now() - t0) / 1000) };
   $("next").hidden = n === 5; $("win").hidden = false;
+  sendResult();
   setTimeout(() => $("win").scrollIntoView({ behavior: "smooth", block: "end" }), 900);
 }
 $("lv").addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (b) start(+b.dataset.n); });
@@ -122,13 +157,14 @@ const off = t => { $("off").textContent = t; $("off").hidden = false; };
       if (!b) { off("هذا الرابط غير صحيح أو موقوف. تأكد من نسخه كاملاً."); return; }
       const inf = window.yamalInfo(b);
       if (!inf.game) { off("هذا الرابط لا يخص لعبة «ركّب الصورة»."); return; }
-      $("school").textContent = inf.school;
+      $("school").textContent = inf.school; toT = "ال" + inf.tRole;
     } catch (e) { off("تعذّر الاتصال. تأكد من الإنترنت ثم أعد تحميل الصفحة."); return; }
-  } else $("school").textContent = "اسم المدرسة";
+  } else { $("school").textContent = "اسم المدرسة"; toT = "المعلمة"; }
   const pic = new Image(); pic.src = "puzzle.jpg";
   off("جارٍ تجهيز الصورة…");
   try { await pic.decode(); } catch (e) { off("تعذّر تحميل الصورة. تأكد من الإنترنت ثم أعد تحميل الصفحة."); return; }
-  $("off").hidden = true; $("game").hidden = false; start(3);
+  $("off").hidden = true;
+  if (/[#&]class=1/.test(location.hash)) play(); else $("who").hidden = false;
 })();
 }
 </script>
