@@ -12,12 +12,11 @@
 :root{--g3:#0b2d29;--sand:#f7f1e3;--gold:#d4a72c;--gold2:#f0cd6a;--ink:#12302e;--teal:#145a5d}
 *{box-sizing:border-box;margin:0}
 html{background:var(--g3)}
-body{min-height:100vh;background:linear-gradient(180deg,#145a5d 0%,#245c58 45%,#0b2d29 100%) fixed;color:#fff;font:500 18px/1.5 Tajawal,"Segoe UI",Tahoma,sans-serif;text-align:center;padding:12px 12px 40px}
+body{min-height:100vh;background:linear-gradient(180deg,#145a5d 0%,#245c58 45%,#0b2d29 100%) fixed;color:#fff;font:500 18px/1.5 Tajawal,"Segoe UI",Tahoma,sans-serif;text-align:center;padding:22px 12px 40px}
 button,a.b{font:700 17px/1.2 Tajawal,sans-serif;min-height:48px;padding:0 20px;border-radius:24px;border:1.5px solid #f7f1e388;background:transparent;color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 button.on{background:var(--sand);color:var(--ink);border-color:var(--sand)}
 .gold{background:var(--gold);border-color:var(--gold);color:var(--g3)}
 button:focus-visible,a:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
-.top{display:flex;justify-content:flex-start;max-width:1000px;margin:auto}
 h1{font:700 clamp(38px,7vw,58px)/1.3 "Aref Ruqaa",serif}
 .school{color:var(--gold2);font-weight:700;min-height:1.5em}
 .lv{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
@@ -46,7 +45,6 @@ h1{font:700 clamp(38px,7vw,58px)/1.3 "Aref Ruqaa",serif}
 </style>
 </head>
 <body>
-<div class="top"><a class="b" id="back" href="./">↩ الجدارية</a></div>
 <h1>ركّب الصورة</h1>
 <p class="school" id="school"></p>
 <p class="msg" id="off" hidden></p>
@@ -62,18 +60,16 @@ h1{font:700 clamp(38px,7vw,58px)/1.3 "Aref Ruqaa",serif}
     <h2>أحسنت، اكتملت الصورة!</h2>
     <p id="res"></p>
     <p><b>شكرًا لمن يقف على الجبهات حاميًا لهذه البلاد..</b></p>
-    <div class="lv"><a class="b gold" id="write">اكتب كلمة شكر لأبطالنا</a><button type="button" id="next">المستوى التالي</button><button type="button" id="again">العب مرة أخرى</button></div>
+    <div class="lv"><button type="button" class="gold" id="next">المستوى التالي</button><button type="button" id="again">العب مرة أخرى</button></div>
   </section>
 </main>
-<script src="config.js?v=11"></script>
+<script src="config.js?v=12"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
 const ar = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
 const DEMO = /(^|[#&])demo\b/.test(location.hash);
 const CODE = (new URLSearchParams(location.hash.slice(1)).get("b") || "").toLowerCase().replace(/[^a-f0-9]/g, "").slice(0, 32);
-const home = "./" + (DEMO ? "#demo" : "#b=" + CODE);
-$("back").href = home; $("write").href = home + "&add=1";
 
 let n = 3, at = [], sel = -1, moves = 0, t0 = 0, clock = 0, over = false;
 const clk = () => { const s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0; return ar(String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0")); };
@@ -123,9 +119,9 @@ const off = t => { $("off").textContent = t; $("off").hidden = false; };
   if (!DEMO) {
     try {
       const b = CODE && ((await window.yamalRpc("get_board", { p_code: CODE })) || [])[0];
-      if (!b) { off("هذا الرابط لا يخص أي جدارية فعّالة. تأكد من نسخه كاملاً."); return; }
+      if (!b) { off("هذا الرابط غير صحيح أو موقوف. تأكد من نسخه كاملاً."); return; }
       const inf = window.yamalInfo(b);
-      if (!inf.acts) { off("الأنشطة غير مفعّلة لهذه المدرسة."); return; }
+      if (!inf.game) { off("هذا الرابط لا يخص لعبة «ركّب الصورة»."); return; }
       $("school").textContent = inf.school;
     } catch (e) { off("تعذّر الاتصال. تأكد من الإنترنت ثم أعد تحميل الصفحة."); return; }
   } else $("school").textContent = "اسم المدرسة";
