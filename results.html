@@ -37,8 +37,11 @@ th{color:var(--teal);font-size:15px}td:first-child{white-space:normal;font-weigh
   <div id="app" hidden>
     <section class="box noprint">
       <h2>إرسال اللعبة</h2>
-      <p>أرسل هذا الرابط للطلاب: يكتب الطالب اسمه وفصله ويلعب، فتظهر نتيجته هنا. صفحة النتائج هذه لا ترسلها لأحد.</p>
-      <div class="acts"><button class="p" id="copy">نسخ رابط الطلاب</button><a class="b" id="play" target="_blank" rel="noopener">اللعب في الفصل بدون اسم</a></div>
+      <p><b>رابط الطلاب:</b> يكتب الطالب اسمه وفصله ويلعب، فتظهر نتيجته هنا.</p>
+      <div class="acts"><button class="p" id="copy">نسخ رابط الطلاب</button></div>
+      <p style="margin-top:14px"><b>رابط الفصل:</b> للعب على شاشة الفصل بدون اسم، ولا تُسجّل فيه نتائج.</p>
+      <div class="acts"><button id="copyC">نسخ رابط الفصل</button><a class="b" id="play" target="_blank" rel="noopener">فتحه الآن</a></div>
+      <p style="margin-top:14px">صفحة النتائج هذه لك وحدك، لا ترسل رابطها لأحد.</p>
     </section>
     <section class="box">
       <h2>النتائج (<span id="n">٠</span>)</h2>
@@ -88,7 +91,10 @@ $("clear").addEventListener("click", () => del($("clear"), null, "مسح كل ا
 $("cls").addEventListener("change", draw);
 $("print").addEventListener("click", () => print());
 $("play").href = game + "&class=1";
-$("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(game); $("copy").textContent = "نُسخ ✓"; } catch (e) { prompt("انسخ الرابط:", game); } setTimeout(() => $("copy").textContent = "نسخ رابط الطلاب", 2500); });
+[["copy", game, "نسخ رابط الطلاب"], ["copyC", game + "&class=1", "نسخ رابط الفصل"]].forEach(([id, l, label]) => $(id).addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(l); $(id).textContent = "نُسخ ✓"; } catch (e) { prompt("انسخ الرابط:", l); }
+  setTimeout(() => $(id).textContent = label, 2500);
+}));
 
 const off = t => { $("off").textContent = t; $("off").hidden = false; };
 (async () => {
