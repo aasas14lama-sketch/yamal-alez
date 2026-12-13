@@ -46,7 +46,7 @@ small{color:var(--muted)}
 
   <div id="app" hidden>
     <form class="box" id="create">
-      <h2>رابط جديد لمشترٍ</h2>
+      <h2 id="formT">رابط جديد لمشترٍ</h2>
       <p style="margin:0 0 10px">كل الخانات اختيارية: أي خانة تتركها فارغة لا تظهر في الجدارية ولا في البنر.</p>
       <div class="grid2">
         <div><label for="cMin">الوزارة</label><input id="cMin" maxlength="25" value="وزارة التعليم"></div>
@@ -55,7 +55,7 @@ small{color:var(--muted)}
         <div><label for="cArea">إدارة التعليم</label><input id="cArea" maxlength="54" placeholder="مثال: الإدارة العامة للتعليم بمنطقة المدينة"></div>
         <div><label for="cPrincipal">مدير أو مديرة المدرسة</label><div class="pick"><select id="cPRole"><option>مدير</option><option>مديرة</option></select><input id="cPrincipal" maxlength="50" placeholder="الاسم"></div></div>
       </div>
-      <button class="btn" style="margin-top:14px">توليد الرابط</button>
+      <div class="acts" style="margin-top:14px"><button class="btn" id="createBtn">توليد الرابط</button><button class="btn s" id="cancelEdit" type="button" hidden>إلغاء التعديل</button></div>
       <p class="msg" id="createMsg" role="status"></p>
       <div id="result" hidden>
         <label for="sendText">رسالة جاهزة ترسلها للمشتري</label>
@@ -66,6 +66,7 @@ small{color:var(--muted)}
 
     <section class="box" style="margin-top:18px">
       <h2>الجداريات <small id="nBoards"></small></h2>
+      <p style="margin:0 0 10px"><a class="btn s" href="sizes/" target="_blank" rel="noopener">دليل مقاسات البنرات (للمشترين)</a></p>
       <table><thead><tr><th>المشتري والمدرسة</th><th>الكلمات</th><th>التاريخ</th><th>إجراءات</th></tr></thead><tbody id="rows"></tbody></table>
       <p class="msg" id="listMsg" role="status"></p>
     </section>
@@ -129,6 +130,7 @@ async function list() {
       <td><div class="acts">
         <a class="btn s" href="${esc(studentLink(b.code))}" target="_blank" rel="noopener">عرض</a>
         <a class="btn s" href="banner.html#b=${esc(b.code)}" target="_blank" rel="noopener">بنر للطباعة</a>
+        <button class="btn s" data-a="edit" data-c="${esc(b.code)}">تعديل</button>
         <button class="btn s" data-a="msg" data-c="${esc(b.code)}">رسالة المشتري</button>
         <button class="btn s" data-a="${b.active ? "stop" : "go"}" data-c="${esc(b.code)}">${b.active ? "إيقاف" : "تفعيل"}</button>
       </div></td></tr>`).join("") : `<tr><td colspan="4">لا توجد جداريات بعد. ولّد أول رابط من الأعلى.</td></tr>`;
@@ -143,6 +145,20 @@ function showResult(b, code, token, note) {
   $("createMsg").className = "msg ok"; $("createMsg").textContent = note;
 }
 
+// تعديل جدارية موجودة: الرابط والباركود والكلمات تبقى كما هي
+let editing = null;
+function editMode(b) {
+  editing = b;
+  const i = b ? inf(b) : { ministry: "وزارة التعليم", tRole: "معلم", pRole: "مدير" };
+  $("cMin").value = i.ministry || ""; $("cSchool").value = i.school || ""; $("cArea").value = (i.area || "").replace(/^إدارة التعليم: /, "");
+  $("cTeacher").value = i.teacher || ""; $("cPrincipal").value = i.principal || "";
+  $("cTRole").value = i.tRole; $("cPRole").value = i.pRole;
+  $("formT").textContent = b ? "تعديل جدارية: " + (i.school || i.teacher || b.code) : "رابط جديد لمشترٍ";
+  $("createBtn").textContent = b ? "حفظ التعديل" : "توليد الرابط";
+  $("cancelEdit").hidden = !b; $("result").hidden = true; $("createMsg").textContent = "";
+}
+$("cancelEdit").addEventListener("click", () => editMode(null));
+
 $("create").addEventListener("submit", async e => {
   e.preventDefault();
   const b = { teacher: $("cTeacher").value.trim(), school: $("cSchool").value.trim(), area: $("cArea").value.trim(), principal: $("cPrincipal").value.trim() };
@@ -150,6 +166,18 @@ $("create").addEventListener("submit", async e => {
   const ministry = $("cMin").value.trim();
   b.area = b.area.replace(/\|/g, " "); if (ministry) b.area = ministry.replace(/\|/g, " ") + "|" + b.area;
   if (!b.school) b.school = NO_T;
+  b.area = b.area.slice(0, 80);
+  if (editing) {
+    const old = editing;
+    $("createMsg").className = "msg"; $("createMsg").textContent = "جارٍ الحفظ…";
+    try {
+      if (!(await rpc("owner_update_board", { p_key: K, p_code: old.code, p_teacher: b.teacher || NO_T, p_school: b.school, p_area: b.area, p_principal: b.principal }))) throw 0;
+      editMode(null);
+      $("createMsg").className = "msg ok"; $("createMsg").textContent = "حُفظ التعديل. الرابط والباركود والكلمات كما هي.";
+      list();
+    } catch (err) { $("createMsg").className = "msg err"; $("createMsg").textContent = "لم يُحفظ التعديل، حاول مرة أخرى."; }
+    return;
+  }
   $("createMsg").className = "msg"; $("createMsg").textContent = "جارٍ التوليد…";
   try {
     const r = ((await rpc("owner_create_board", { p_key: K, p_teacher: b.teacher || NO_T, p_school: b.school, p_area: b.area, p_principal: b.principal })) || [])[0];
@@ -169,7 +197,9 @@ $("copySend").addEventListener("click", async () => {
 $("rows").addEventListener("click", async e => {
   const btn = e.target.closest("button[data-a]"); if (!btn) return;
   const b = boards.find(x => x.code === btn.dataset.c); if (!b) return;
+  if (btn.dataset.a === "edit") { editMode(b); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   if (btn.dataset.a === "msg") {
+    if (editing) editMode(null);
     showResult(b, b.code, b.token, "رسالة " + (hasT(b) ? inf(b).teacher : inf(b).school || "المشتري") + " بالأعلى، انسخها وأرسلها.");
     window.scrollTo({ top: 0, behavior: "smooth" });
     return;
