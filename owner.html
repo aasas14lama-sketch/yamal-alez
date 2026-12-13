@@ -41,10 +41,15 @@ small{color:var(--muted)}
 <main>
   <div class="box" id="denied" hidden>
     <h2>لا يمكن فتح الصفحة</h2>
-    <p id="deniedText">افتح الصفحة من رابطك الخاص (الذي فيه المفتاح).</p>
+    <p id="deniedText">افتح الصفحة من رابطك الخاص (الذي فيه المفتاح) مرة واحدة على هذا الجهاز، ثم افتح رابط الطلب من جديد.</p>
   </div>
 
   <div id="app" hidden>
+    <section class="box" style="margin-bottom:18px">
+      <h2>رابط الطلب (ترسله لكل مشترٍ)</h2>
+      <p style="margin:0 0 10px">يعبّئ المشتري بياناته ويختار المقاس، ويرسل لك الطلب بالواتساب. افتح الرابط الذي في رسالته فتجد بياناته هنا جاهزة.</p>
+      <div class="acts"><button class="btn" type="button" id="copyOrder">نسخ رابط الطلب</button><a class="btn s" href="order.html" target="_blank" rel="noopener">معاينة</a></div>
+    </section>
     <form class="box" id="create">
       <h2 id="formT">رابط جديد لمشترٍ</h2>
       <p style="margin:0 0 10px">كل الخانات اختيارية: أي خانة تتركها فارغة لا تظهر في الجدارية ولا في البنر.</p>
@@ -55,12 +60,13 @@ small{color:var(--muted)}
         <div><label for="cArea">إدارة التعليم</label><input id="cArea" maxlength="54" placeholder="مثال: الإدارة العامة للتعليم بمنطقة المدينة"></div>
         <div><label for="cPrincipal">مدير أو مديرة المدرسة</label><div class="pick"><select id="cPRole"><option>مدير</option><option>مديرة</option></select><input id="cPrincipal" maxlength="50" placeholder="الاسم"></div></div>
       </div>
+      <div id="sizeBox" style="margin-top:12px"><label for="cSize">مقاس البنر</label><select id="cSize" style="font:inherit;font-size:16px;min-height:44px;width:100%;padding:0 8px;border-radius:10px;border:1px solid #d7cbb0;background:#fff;color:inherit"></select></div>
       <div class="acts" style="margin-top:14px"><button class="btn" id="createBtn">توليد الرابط</button><button class="btn s" id="cancelEdit" type="button" hidden>إلغاء التعديل</button></div>
       <p class="msg" id="createMsg" role="status"></p>
       <div id="result" hidden>
         <label for="sendText">رسالة جاهزة ترسلها للمشتري</label>
         <textarea id="sendText" readonly></textarea>
-        <div class="acts" style="margin-top:8px"><button type="button" class="btn" id="copySend">نسخ الرسالة</button><a class="btn s" id="openT" target="_blank" rel="noopener">فتح الجدارية</a><a class="btn s" id="openB" target="_blank" rel="noopener">بنر للطباعة</a></div>
+        <div class="acts" style="margin-top:8px"><a class="btn" id="waSend" target="_blank" rel="noopener">إرسال بالواتساب</a><button type="button" class="btn" id="copySend">نسخ الرسالة</button><a class="btn s" id="openT" target="_blank" rel="noopener">فتح الجدارية</a><a class="btn s" id="openB" target="_blank" rel="noopener">بنر للطباعة</a></div>
       </div>
     </form>
 
@@ -72,7 +78,7 @@ small{color:var(--muted)}
     </section>
   </div>
 </main>
-<script src="config.js?v=8"></script>
+<script src="config.js?v=9"></script>
 <script>
 {
 const rpc = window.yamalRpc;
@@ -80,24 +86,34 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const base = new URL("./", location.href).href;
 const studentLink = code => base + "#b=" + code;
-const bannerLink = code => base + "banner.html#b=" + code;
+const bannerLink = (code, size) => base + "banner.html" + (size ? "?size=" + size : "") + "#b=" + code;
+const SZ = window.YAMAL_SIZES.flatMap(g => g[2]);
+$("cSize").innerHTML = `<option value="">يُحدد لاحقاً</option>` + window.YAMAL_SIZES.map(g => `<optgroup label="${g[1]}">${g[2].map(s => `<option value="${s[0]}">${s[3]} (${s[4]})</option>`).join("")}</optgroup>`).join("");
 const teacherLink = (code, t) => base + "#b=" + code + "&t=" + t;
 // اسم المعلم اختياري: إن تُرك فارغاً يُحفظ بعلامة «—» ولا يظهر في الجدارية
 const NO_T = "—";
 const hasT = b => !!inf(b).teacher;
 const inf = b => window.yamalInfo(b);
 let K = "", boards = [];
+// طلب قادم من order.html: يُقرأ من الرابط وتُعبّأ به الخانات
+let order = null;
+try {
+  const o = new URLSearchParams(location.hash.slice(1)).get("o");
+  if (o) { const a = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(o.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)))); if (Array.isArray(a) && a.length === 8) order = a.map(x => String(x).slice(0, 80)); }
+} catch (e) {}
+addEventListener("hashchange", () => { if (/[#&]o=/.test(location.hash)) location.reload(); });
 
 // المفتاح يأتي من الرابط أول مرة، ثم يُحفظ في هذا الجهاز
 try { K = new URLSearchParams(location.hash.slice(1)).get("k") || localStorage.getItem("yamal-owner") || ""; } catch (e) {}
 K = K.replace(/[^a-f0-9]/gi, "");
 
-function message(b, code, token) {
+function message(b, code, token, size) {
+  const sz = SZ.find(s => s[0] === size);
   return `السلام عليكم${hasT(b) ? " " + inf(b).teacher : ""}،\n` +
     `هذه جدارية «يا مال العز» الخاصة ${inf(b).school ? "بـ " + inf(b).school : "بك"}.\n\n` +
     `🔹 رابطك أنت لمتابعة الكلمات — لا ترسله لأحد، ومنه تحذف أي كلمة غير مناسبة:\n${teacherLink(code, token)}\n\n` +
     `🔹 رابط الطلاب — أرسله لطلابك أو اعرض رمز QR من داخل الجدارية:\n${studentLink(code)}\n\n` +
-    `🔹 بنر جاهز للطباعة باسم مدرستك وفيه باركود الجدارية (افتحه من الكمبيوتر):\n${bannerLink(code)}\n\n` +
+    `🔹 بنر جاهز للطباعة باسم مدرستك وفيه باركود الجدارية${sz ? "، المقاس " + sz[4] : ""} (افتحه من الكمبيوتر):\n${bannerLink(code, size)}\n\n` +
     `طريقة الاستخدام:\n` +
     `١- افتح رابطك أنت أولاً من جوالك أو جهاز الفصل.\n` +
     `٢- اضغط «رابط الطلاب ورمز QR» وأرسل الرابط لطلابك.\n` +
@@ -106,11 +122,19 @@ function message(b, code, token) {
 }
 
 async function enter() {
-  if (!K) { $("denied").hidden = false; return; }
+  if (!K) { $("denied").hidden = false; if (order) $("deniedText").textContent = "هذا الطلب يخص صاحب الجدارية فقط. إن كنت أنت صاحبها، فافتح رابطك الخاص مرة واحدة على هذا الجهاز ثم افتح الطلب من جديد."; return; }
   try {
     if (!(await rpc("owner_ok", { p_key: K }))) throw 1;
     try { localStorage.setItem("yamal-owner", K); history.replaceState(null, "", location.pathname); } catch (e) {}
     $("app").hidden = false;
+    if (order) {
+      const [mi, ar, sc, tr, te, pr, pn, sz] = order;
+      $("cMin").value = mi; $("cArea").value = ar; $("cSchool").value = sc; $("cTeacher").value = te; $("cPrincipal").value = pn;
+      $("cTRole").value = tr === "معلمة" ? tr : "معلم"; $("cPRole").value = pr === "مديرة" ? pr : "مدير";
+      $("cSize").value = SZ.some(s => s[0] === sz) ? sz : "";
+      $("formT").textContent = "طلب جديد: " + sc; $("createMsg").className = "msg ok"; $("createMsg").textContent = "راجع البيانات ثم اضغط «توليد الرابط».";
+      $("create").scrollIntoView();
+    }
     list();
   } catch (e) {
     $("denied").hidden = false;
@@ -138,9 +162,9 @@ async function list() {
   } catch (e) { $("listMsg").className = "msg err"; $("listMsg").textContent = "تعذّر تحميل القائمة."; }
 }
 
-function showResult(b, code, token, note) {
-  $("sendText").value = message(b, code, token);
-  $("openT").href = studentLink(code); $("openB").href = bannerLink(code);
+function showResult(b, code, token, note, size) {
+  $("sendText").value = message(b, code, token, size);
+  $("waSend").href = "https://wa.me/?text=" + encodeURIComponent($("sendText").value); $("openT").href = studentLink(code); $("openB").href = bannerLink(code, size);
   $("result").hidden = false;
   $("createMsg").className = "msg ok"; $("createMsg").textContent = note;
 }
@@ -155,7 +179,7 @@ function editMode(b) {
   $("cTRole").value = i.tRole; $("cPRole").value = i.pRole;
   $("formT").textContent = b ? "تعديل جدارية: " + (i.school || i.teacher || b.code) : "رابط جديد لمشترٍ";
   $("createBtn").textContent = b ? "حفظ التعديل" : "توليد الرابط";
-  $("cancelEdit").hidden = !b; $("result").hidden = true; $("createMsg").textContent = "";
+  $("cancelEdit").hidden = !b; $("sizeBox").hidden = !!b; $("cSize").value = ""; $("result").hidden = true; $("createMsg").textContent = "";
 }
 $("cancelEdit").addEventListener("click", () => editMode(null));
 
@@ -182,10 +206,17 @@ $("create").addEventListener("submit", async e => {
   try {
     const r = ((await rpc("owner_create_board", { p_key: K, p_teacher: b.teacher || NO_T, p_school: b.school, p_area: b.area, p_principal: b.principal })) || [])[0];
     if (!r) throw 0;
-    showResult(b, r.code, r.token, "وُلّد الرابط. انسخ الرسالة وأرسلها للمشتري.");
+    showResult(b, r.code, r.token, "وُلّد الرابط. انسخ الرسالة وأرسلها للمشتري.", $("cSize").value);
+    $("cSize").value = ""; $("formT").textContent = "رابط جديد لمشترٍ";
     ["cTeacher", "cSchool", "cArea", "cPrincipal"].forEach(id => $(id).value = "");
     list();
   } catch (err) { $("createMsg").className = "msg err"; $("createMsg").textContent = "لم يُولَّد الرابط، حاول مرة أخرى."; }
+});
+
+$("copyOrder").addEventListener("click", async () => {
+  const l = base + "order.html";
+  try { await navigator.clipboard.writeText(l); $("copyOrder").textContent = "نُسخ ✓"; } catch (e) { prompt("انسخ الرابط:", l); }
+  setTimeout(() => $("copyOrder").textContent = "نسخ رابط الطلب", 2500);
 });
 
 $("copySend").addEventListener("click", async () => {
