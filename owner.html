@@ -60,6 +60,7 @@ small{color:var(--muted)}
         <div><label for="cArea">إدارة التعليم</label><input id="cArea" maxlength="54" placeholder="مثال: الإدارة العامة للتعليم بمنطقة المدينة"></div>
         <div><label for="cPrincipal">مدير أو مديرة المدرسة</label><div class="pick"><select id="cPRole"><option>مدير</option><option>مديرة</option></select><input id="cPrincipal" maxlength="50" placeholder="الاسم"></div></div>
       </div>
+      <label style="display:flex;gap:10px;align-items:center;margin-top:14px;cursor:pointer"><input type="checkbox" id="cActs" style="width:22px;height:22px;min-height:0;flex:none"> تفعيل الأنشطة (ركّب الصورة وما يضاف بعدها)</label>
       <div id="sizeBox" style="margin-top:12px"><label for="cSize">مقاس البنر</label><select id="cSize" style="font:inherit;font-size:16px;min-height:44px;width:100%;padding:0 8px;border-radius:10px;border:1px solid #d7cbb0;background:#fff;color:inherit"></select></div>
       <div class="acts" style="margin-top:14px"><button class="btn" id="createBtn">توليد الرابط</button><button class="btn s" id="cancelEdit" type="button" hidden>إلغاء التعديل</button></div>
       <p class="msg" id="createMsg" role="status"></p>
@@ -78,7 +79,7 @@ small{color:var(--muted)}
     </section>
   </div>
 </main>
-<script src="config.js?v=10"></script>
+<script src="config.js?v=11"></script>
 <script>
 {
 const rpc = window.yamalRpc;
@@ -148,7 +149,7 @@ async function list() {
     boards = (await rpc("owner_list_boards", { p_key: K })) || [];
     $("nBoards").textContent = "(" + boards.length + ")";
     $("rows").innerHTML = boards.length ? boards.map(b => `<tr class="${b.active ? "" : "off"}">
-      <td><b>${hasT(b) ? esc(inf(b).teacher) : "بدون اسم معلم"}</b><br>${esc(inf(b).school || "بدون اسم مدرسة")}${inf(b).area ? "<br><small>" + esc(inf(b).area) + "</small>" : ""}${b.active ? "" : "<br><small>موقوفة</small>"}</td>
+      <td><b>${hasT(b) ? esc(inf(b).teacher) : "بدون اسم معلم"}</b><br>${esc(inf(b).school || "بدون اسم مدرسة")}${inf(b).area ? "<br><small>" + esc(inf(b).area) + "</small>" : ""}${inf(b).acts ? "<br><small>🧩 الأنشطة مفعّلة</small>" : ""}${b.active ? "" : "<br><small>موقوفة</small>"}</td>
       <td class="num">${Number(b.posts)}</td>
       <td><small>${esc(new Date(b.created_at).toLocaleDateString("ar-SA"))}</small></td>
       <td><div class="acts">
@@ -178,7 +179,7 @@ function editMode(b) {
   const i = b ? inf(b) : { ministry: "وزارة التعليم", tRole: "معلم", pRole: "مدير" };
   $("cMin").value = i.ministry || ""; $("cSchool").value = i.school || ""; $("cArea").value = (i.area || "").replace(/^إدارة التعليم: /, "");
   $("cTeacher").value = i.teacher || ""; $("cPrincipal").value = i.principal || "";
-  $("cTRole").value = i.tRole; $("cPRole").value = i.pRole;
+  $("cTRole").value = i.tRole; $("cPRole").value = i.pRole; $("cActs").checked = !!i.acts;
   $("formT").textContent = b ? "تعديل جدارية: " + (i.school || i.teacher || b.code) : "رابط جديد لمشترٍ";
   $("createBtn").textContent = b ? "حفظ التعديل" : "توليد الرابط";
   $("cancelEdit").hidden = !b; $("sizeBox").hidden = !!b; $("cSize").value = ""; $("result").hidden = true; $("createMsg").textContent = "";
@@ -190,7 +191,8 @@ $("create").addEventListener("submit", async e => {
   const b = { teacher: $("cTeacher").value.trim(), school: $("cSchool").value.trim(), area: $("cArea").value.trim(), principal: $("cPrincipal").value.trim() };
   ["teacher", "principal"].forEach((k, i) => { const n = b[k].replace(/\|/g, " ").trim(); b[k] = n ? $(i ? "cPRole" : "cTRole").value + "|" + n : ""; });
   const ministry = $("cMin").value.trim();
-  b.area = b.area.replace(/\|/g, " "); if (ministry) b.area = ministry.replace(/\|/g, " ") + "|" + b.area;
+  b.area = b.area.replace(/\|/g, " "); const mi = ministry.replace(/\|/g, " "), acts = $("cActs").checked;
+  if (mi || acts) b.area = mi + "|" + b.area.slice(0, 77 - mi.length) + (acts ? "|+" : "");
   if (!b.school) b.school = NO_T;
   b.area = b.area.slice(0, 80);
   if (editing) {
@@ -209,7 +211,7 @@ $("create").addEventListener("submit", async e => {
     const r = ((await rpc("owner_create_board", { p_key: K, p_teacher: b.teacher || NO_T, p_school: b.school, p_area: b.area, p_principal: b.principal })) || [])[0];
     if (!r) throw 0;
     showResult(b, r.code, r.token, "وُلّد الرابط. انسخ الرسالة وأرسلها للمشتري.", $("cSize").value);
-    $("cSize").value = ""; $("formT").textContent = "رابط جديد لمشترٍ";
+    $("cSize").value = ""; $("cActs").checked = false; $("formT").textContent = "رابط جديد لمشترٍ";
     ["cTeacher", "cSchool", "cArea", "cPrincipal"].forEach(id => $(id).value = "");
     list();
   } catch (err) { $("createMsg").className = "msg err"; $("createMsg").textContent = "لم يُولَّد الرابط، حاول مرة أخرى."; }
