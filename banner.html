@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>بنر يا مال العز للطباعة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* كل المقاسات داخل البنر بالمليمتر الحقيقي: --u تساوي 1mm عند الطباعة، وعلى الشاشة قيمة مصغّرة للمعاينة */
+:root{--g3:#0b2d29;--sand:#f4ecda;--gold:#d4a72c;--gold2:#f0cd6a;--ink:#1c2a22;--u:.3px}
+*{box-sizing:border-box;margin:0}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{background:var(--g3);color:var(--sand);font:16px/1.6 Tajawal,"Segoe UI",Tahoma,sans-serif}
+button,input{font:inherit}
+.bar{max-width:900px;margin:auto;padding:20px 16px 8px;display:grid;gap:14px;justify-items:center;text-align:center}
+.bar h1{font:700 26px/1.3 "Reem Kufi",sans-serif;color:var(--gold2)}
+.sizes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.sizes button{min-height:52px;padding:6px 16px;border-radius:12px;border:1px solid #f4ecda66;background:transparent;color:var(--sand);cursor:pointer;line-height:1.35}
+.sizes button b{display:block}.sizes button small{opacity:.85}
+.sizes button[aria-pressed=true]{background:var(--sand);color:var(--g3);border-color:var(--sand)}
+.bar label{font-weight:700;width:min(420px,100%);text-align:start}
+.bar input{display:block;width:100%;margin-top:4px;min-height:46px;padding:8px 12px;border-radius:10px;border:0;background:#fff;color:var(--ink)}
+.go{min-height:52px;padding:0 28px;border-radius:26px;border:0;background:var(--gold);color:var(--g3);font-weight:700;font-size:18px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+.hint{font-size:15px;max-width:60ch}
+.stage{padding:16px;display:grid;place-items:center}
+
+.sheet{position:relative;overflow:hidden;color:#fff;text-align:center;width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u));background:linear-gradient(180deg,#145a5d 0%,#2c6864 48%,#1d4a46 100%)}
+.sheet>*{position:absolute}
+.t{font-family:"Aref Ruqaa",serif;font-weight:700;line-height:1.25;white-space:nowrap}
+.s,.k{font-family:Tajawal,sans-serif;font-weight:500}
+.ph{object-fit:cover;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-image:radial-gradient(closest-side,#000 60%,transparent 95%);mask-image:radial-gradient(closest-side,#000 60%,transparent 95%)}
+.q{display:flex;align-items:center;background:var(--sand);color:var(--g3);text-align:start}
+.q svg{display:block;flex:none;background:#fff}
+.q b{display:block;font-family:Tajawal,sans-serif;font-weight:700;line-height:1.3}
+.q span{display:block;line-height:1.4}
+.sch{font-family:Tajawal,sans-serif;font-weight:700;color:var(--gold2);line-height:1.35}
+
+/* رول أب ٨٥×٢٠٠ سم: آخر ١٥ سم بلا كتابة لأنها تدخل في قاعدة الحامل */
+.rollup .t{inset:calc(60*var(--u)) 0 auto;font-size:calc(265*var(--u))}
+.rollup .s{inset:calc(430*var(--u)) calc(40*var(--u)) auto;font-size:calc(66*var(--u));line-height:1.4}
+.rollup .ph{left:calc(-75*var(--u));top:calc(590*var(--u));width:calc(1000*var(--u));height:calc(800*var(--u))}
+.rollup .k{inset:calc(1385*var(--u)) calc(40*var(--u)) auto;font-size:calc(38*var(--u));line-height:1.45}
+.rollup .q{inset:calc(1475*var(--u)) calc(70*var(--u)) auto;border-radius:calc(22*var(--u));padding:calc(20*var(--u));gap:calc(30*var(--u))}
+.rollup .q svg{width:calc(190*var(--u));height:calc(190*var(--u))}
+.rollup .q b{font-size:calc(50*var(--u))}.rollup .q span{font-size:calc(34*var(--u))}
+.rollup .sch{inset:calc(1750*var(--u)) calc(60*var(--u)) auto;font-size:calc(48*var(--u))}
+
+/* أفقي ٣٠٠×١٠٠ سم: الجندي يميناً ينظر إلى العبارة */
+.wide .ph{right:calc(-90*var(--u));top:calc(-20*var(--u));width:calc(1300*var(--u));height:calc(1050*var(--u))}
+.wide .t{left:calc(640*var(--u));width:calc(1250*var(--u));top:calc(40*var(--u));font-size:calc(390*var(--u))}
+.wide .s{left:calc(640*var(--u));width:calc(1250*var(--u));top:calc(575*var(--u));font-size:calc(88*var(--u));line-height:1.35}
+.wide .k{left:calc(640*var(--u));width:calc(1250*var(--u));top:calc(840*var(--u));font-size:calc(52*var(--u));line-height:1.4}
+.wide .q{left:calc(100*var(--u));top:calc(90*var(--u));width:calc(480*var(--u));flex-direction:column;text-align:center;border-radius:calc(28*var(--u));padding:calc(34*var(--u));gap:calc(22*var(--u))}
+.wide .q svg{width:calc(370*var(--u));height:calc(370*var(--u))}
+.wide .q b{font-size:calc(50*var(--u))}.wide .q span{font-size:calc(36*var(--u))}
+.wide .sch{left:calc(60*var(--u));width:calc(560*var(--u));top:calc(765*var(--u));font-size:calc(54*var(--u))}
+
+/* بوستر بنسبة A (نفس التصميم يصلح لـ A4 وA3 وA2 وA1) */
+.a3 .t{inset:calc(8*var(--u)) 0 auto;font-size:calc(72*var(--u))}
+.a3 .s{inset:calc(107*var(--u)) calc(15*var(--u)) auto;font-size:calc(19*var(--u));line-height:1.35}
+.a3 .ph{left:calc(13*var(--u));top:calc(153*var(--u));width:calc(271*var(--u));height:calc(180*var(--u));object-position:center 20%}
+.a3 .k{inset:calc(311*var(--u)) calc(15*var(--u)) auto;font-size:calc(13.5*var(--u))}
+.a3 .q{inset:calc(338*var(--u)) calc(38*var(--u)) auto;border-radius:calc(6*var(--u));padding:calc(5*var(--u));gap:calc(9*var(--u))}
+.a3 .q svg{width:calc(44*var(--u));height:calc(44*var(--u))}
+.a3 .q b{font-size:calc(14.5*var(--u))}.a3 .q span{font-size:calc(9.5*var(--u))}
+.a3 .sch{inset:calc(395*var(--u)) calc(15*var(--u)) auto;font-size:calc(11*var(--u))}
+.sheet.noq .q{display:none}
+[hidden]{display:none!important}
+@media print{.bar{display:none}.stage{padding:0;display:block}html,body{background:#1d4a46}.sheet{--u:1mm;break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>بنر الجدارية للطباعة</h1>
+  <div class="sizes" id="sizes">
+    <button type="button" data-s="rollup"><b>رول أب</b><small>٨٥ × ٢٠٠ سم</small></button>
+    <button type="button" data-s="wide"><b>بنر أفقي</b><small>٣٠٠ × ١٠٠ سم</small></button>
+    <button type="button" data-s="a3"><b>بوستر A3</b><small>٢٩٫٧ × ٤٢ سم</small></button>
+  </div>
+  <label>اسم المدرسة على البنر<input id="sch" maxlength="60" autocomplete="off"></label>
+  <button class="go" id="go" type="button">حفظ ملف الطباعة PDF</button>
+  <p class="hint">من الكمبيوتر: اختر «حفظ بتنسيق PDF» ثم «حفظ»، وأرسل الملف للمطبعة. المقاس مضبوط داخل الملف.</p>
+  <p class="hint" id="note" hidden></p>
+</div>
+<div class="stage" id="stage">
+  <div class="sheet" id="sheet">
+    <img class="ph" src="soldier-print.jpg" alt="">
+    <p class="t">يامال العز</p>
+    <p class="s">يامال العز نردّدها..<br>وجنودنا تجسّدها</p>
+    <p class="k">شكرًا لمن يقف على الجبهات حاميًا لهذه البلاد..</p>
+    <div class="q"><div id="qr" style="display:contents"></div><div><b>اكتب كلمة لأبطالنا</b><span>وجّه كاميرا جوالك إلى الرمز لتظهر كلمتك في الجدارية</span></div></div>
+    <p class="sch" id="schOut"></p>
+  </div>
+</div>
+<style id="pg"></style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="config.js?v=6"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const SIZES = { rollup: [850, 2000], wide: [3000, 1000], a3: [297, 420] };
+const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1));
+const DEMO = /(^|[#&])demo\b/.test(location.hash);
+const CODE = (h.get("b") || "").toLowerCase().replace(/[^a-f0-9]/g, "").slice(0, 32);
+let cur = SIZES[q.get("size")] ? q.get("size") : "rollup";
+
+function fit() {
+  const [w, hh] = SIZES[cur];
+  const s = Math.min((document.documentElement.clientWidth - 32) / w, Math.max(innerHeight * .95, 520) / hh);
+  document.documentElement.style.setProperty("--u", s + "px");
+}
+function show(k) {
+  cur = k;
+  const [w, hh] = SIZES[k], s = $("sheet");
+  s.className = "sheet " + k + (s.dataset.noq ? " noq" : "");
+  s.style.setProperty("--w", w); s.style.setProperty("--h", hh);
+  $("pg").textContent = `@page{size:${w}mm ${hh}mm;margin:0}`;
+  document.querySelectorAll("#sizes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === k));
+  fit();
+}
+// رمز QR مرسوم خطوطاً (SVG) حتى يبقى حاداً بأي حجم طباعة
+function qr(text) {
+  const m = new QRCode(document.createElement("div"), { text, correctLevel: QRCode.CorrectLevel.M })._oQRCode;
+  const n = m.getModuleCount(); let d = "";
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (m.isDark(r, c)) {
+    let e = c; while (e + 1 < n && m.isDark(r, e + 1)) e++;
+    d += `M${c + 4} ${r + 4}h${e - c + 1}v1h-${e - c + 1}z`; c = e;
+  }
+  $("qr").innerHTML = `<svg viewBox="0 0 ${n + 8} ${n + 8}" role="img" aria-label="رمز QR للجدارية"><path fill="#0b2d29" d="${d}"/></svg>`;
+}
+function school(v) { $("schOut").textContent = v; document.title = "بنر يا مال العز" + (v ? " - " + v : ""); }
+function note(t) { $("note").textContent = t; $("note").hidden = !t; }
+
+async function start() {
+  const base = new URL("./", location.href.split(/[?#]/)[0]).href;
+  let name = DEMO ? "اسم المدرسة" : "";
+  if (CODE) {
+    try {
+      const b = ((await window.yamalRpc("get_board", { p_code: CODE })) || [])[0];
+      if (b) name = b.school; else note("هذه الجدارية موقوفة أو رابطها غير صحيح، تأكد قبل الطباعة.");
+    } catch (e) { note("تعذّر جلب اسم المدرسة، اكتبه في الخانة."); }
+  }
+  try {
+    if (CODE || DEMO) qr(base + (CODE ? "#b=" + CODE : "#demo")); else throw 0;
+  } catch (e) {
+    $("sheet").dataset.noq = 1;
+    note("هذا البنر بدون رمز QR. افتحه من صفحة المالك أو من شريط المعلم ليظهر رمز المدرسة.");
+  }
+  if (DEMO) note("هذا نموذج للعرض، ورمزه يفتح الجدارية التجريبية. لا تطبعه لمدرسة.");
+  $("sch").value = name; school(name);
+  show(cur);
+}
+$("sizes").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.s); });
+$("sch").addEventListener("input", e => school(e.target.value.trim()));
+$("go").addEventListener("click", async () => { try { await document.fonts.ready; await document.querySelector(".ph").decode(); } catch (_) {} print(); });
+addEventListener("resize", fit);
+start();
+}
+</script>
+</body>
+</html>
