@@ -57,7 +57,7 @@ small{color:var(--muted)}
       <div id="result" hidden>
         <label for="sendText">رسالة جاهزة ترسلها للمشتري</label>
         <textarea id="sendText" readonly></textarea>
-        <div class="acts" style="margin-top:8px"><button type="button" class="btn" id="copySend">نسخ الرسالة</button><a class="btn s" id="openT" target="_blank" rel="noopener">فتح الجدارية</a></div>
+        <div class="acts" style="margin-top:8px"><button type="button" class="btn" id="copySend">نسخ الرسالة</button><a class="btn s" id="openT" target="_blank" rel="noopener">فتح الجدارية</a><a class="btn s" id="openB" target="_blank" rel="noopener">بنر للطباعة</a></div>
       </div>
     </form>
 
@@ -76,6 +76,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const base = new URL("./", location.href).href;
 const studentLink = code => base + "#b=" + code;
+const bannerLink = code => base + "banner.html#b=" + code;
 const teacherLink = (code, t) => base + "#b=" + code + "&t=" + t;
 // اسم المعلم اختياري: إن تُرك فارغاً يُحفظ بعلامة «—» ولا يظهر في الجدارية
 const NO_T = "—";
@@ -91,6 +92,7 @@ function message(b, code, token) {
     `هذه جدارية «يا مال العز» الخاصة بـ ${b.school}.\n\n` +
     `🔹 رابطك أنت (المعلم) — لا ترسله لأحد، ومنه تحذف أي كلمة غير مناسبة:\n${teacherLink(code, token)}\n\n` +
     `🔹 رابط الطلاب — أرسله لطلابك أو اعرض رمز QR من داخل الجدارية:\n${studentLink(code)}\n\n` +
+    `🔹 بنر جاهز للطباعة باسم مدرستك وفيه باركود الجدارية (افتحه من الكمبيوتر):\n${bannerLink(code)}\n\n` +
     `طريقة الاستخدام:\n` +
     `١- افتح رابطك أنت أولاً من جوالك أو جهاز الفصل.\n` +
     `٢- اضغط «رابط الطلاب ورمز QR» وأرسل الرابط لطلابك.\n` +
@@ -132,7 +134,7 @@ async function list() {
 
 function showResult(b, code, token, note) {
   $("sendText").value = message(b, code, token);
-  $("openT").href = studentLink(code);
+  $("openT").href = studentLink(code); $("openB").href = bannerLink(code);
   $("result").hidden = false;
   $("createMsg").className = "msg ok"; $("createMsg").textContent = note;
 }
