@@ -31,7 +31,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold2);outline-
 .sheet>*{position:absolute}
 .t{font-family:"Aref Ruqaa",serif;font-weight:700;line-height:1.25;white-space:nowrap}
 .s,.k{font-family:Tajawal,sans-serif;font-weight:500}
-.ph{object-fit:cover;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-image:radial-gradient(closest-side,#000 60%,transparent 95%);mask-image:radial-gradient(closest-side,#000 60%,transparent 95%)}
+.ph{display:block}
 .q{display:flex;align-items:center;background:var(--sand);color:var(--g3);text-align:start}
 .q svg{display:block;flex:none;background:#fff}
 .q b{display:block;font-family:Tajawal,sans-serif;font-weight:700;line-height:1.3}
@@ -61,7 +61,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold2);outline-
 /* بوستر بنسبة A (نفس التصميم يصلح لـ A4 وA3 وA2 وA1) */
 .a3 .t{inset:calc(8*var(--u)) 0 auto;font-size:calc(72*var(--u))}
 .a3 .s{inset:calc(107*var(--u)) calc(15*var(--u)) auto;font-size:calc(19*var(--u));line-height:1.35}
-.a3 .ph{left:calc(13*var(--u));top:calc(153*var(--u));width:calc(271*var(--u));height:calc(180*var(--u));object-position:center 20%}
+.a3 .ph{left:calc(13*var(--u));top:calc(153*var(--u));width:calc(271*var(--u));height:calc(218*var(--u))}
 .a3 .k{inset:calc(311*var(--u)) calc(15*var(--u)) auto;font-size:calc(13.5*var(--u))}
 .a3 .q{inset:calc(338*var(--u)) calc(38*var(--u)) auto;border-radius:calc(6*var(--u));padding:calc(5*var(--u));gap:calc(9*var(--u))}
 .a3 .q svg{width:calc(44*var(--u));height:calc(44*var(--u))}
@@ -87,7 +87,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold2);outline-
 </div>
 <div class="stage" id="stage">
   <div class="sheet" id="sheet">
-    <img class="ph" src="soldier-print.jpg" alt="">
+    <img class="ph" src="soldier-print.png" alt="">
     <p class="t">يامال العز</p>
     <p class="s">يامال العز نردّدها..<br>وجنودنا تجسّدها</p>
     <p class="k">شكرًا لمن يقف على الجبهات حاميًا لهذه البلاد..</p>
