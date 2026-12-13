@@ -36,7 +36,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold2);outline-
 .q svg{display:block;flex:none;background:#fff}
 .q b{display:block;font-family:Tajawal,sans-serif;font-weight:700;line-height:1.3}
 .q span{display:block;line-height:1.4}
-.sch{font-family:Tajawal,sans-serif;font-weight:700;color:var(--gold2);line-height:1.35}
+.sch,.top{font-family:Tajawal,sans-serif;font-weight:700;line-height:1.35}
+.sch b{display:block;color:var(--gold2);font-size:calc(var(--sf)*var(--f,1)*var(--u))}
+.sch span{display:inline-block;margin:0 .6em;font-weight:500;font-size:calc(var(--pf)*var(--f,1)*var(--u))}
+.top span{display:block}
+.pick{display:flex;gap:6px;margin-top:4px}.pick input{margin:0;flex:1}.pick select{font:inherit;font-weight:500;padding:0 8px;border-radius:10px;border:0;background:#fff;color:var(--ink)}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;width:100%}.fields label{width:auto!important}
 
 /* رول أب ٨٥×٢٠٠ سم: آخر ١٥ سم بلا كتابة لأنها تدخل في قاعدة الحامل */
 .rollup .t{inset:calc(60*var(--u)) 0 auto;font-size:calc(265*var(--u))}
@@ -46,7 +51,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold2);outline-
 .rollup .q{inset:calc(1475*var(--u)) calc(70*var(--u)) auto;border-radius:calc(22*var(--u));padding:calc(20*var(--u));gap:calc(30*var(--u))}
 .rollup .q svg{width:calc(190*var(--u));height:calc(190*var(--u))}
 .rollup .q b{font-size:calc(50*var(--u))}.rollup .q span{font-size:calc(34*var(--u))}
-.rollup .sch{inset:calc(1750*var(--u)) calc(60*var(--u)) auto;font-size:calc(48*var(--u))}
+.rollup .sch{inset:calc(1722*var(--u)) calc(50*var(--u)) auto;--sf:48;--pf:31}
+.rollup .top{inset:calc(28*var(--u)) calc(50*var(--u)) auto;font-size:calc(30*var(--u))}
 
 /* أفقي ٣٠٠×١٠٠ سم: الجندي يميناً ينظر إلى العبارة */
 .wide .ph{right:calc(-90*var(--u));top:calc(-20*var(--u));width:calc(1300*var(--u));height:calc(1050*var(--u))}
@@ -56,17 +62,19 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold2);outline-
 .wide .q{left:calc(100*var(--u));top:calc(90*var(--u));width:calc(480*var(--u));flex-direction:column;text-align:center;border-radius:calc(28*var(--u));padding:calc(34*var(--u));gap:calc(22*var(--u))}
 .wide .q svg{width:calc(370*var(--u));height:calc(370*var(--u))}
 .wide .q b{font-size:calc(50*var(--u))}.wide .q span{font-size:calc(36*var(--u))}
-.wide .sch{left:calc(60*var(--u));width:calc(560*var(--u));top:calc(765*var(--u));font-size:calc(54*var(--u))}
+.wide .sch{left:calc(60*var(--u));width:calc(560*var(--u));top:calc(750*var(--u));--sf:54;--pf:36}
+.wide .top{left:calc(640*var(--u));width:calc(1250*var(--u));top:calc(36*var(--u));font-size:calc(36*var(--u))}
 
 /* بوستر بنسبة A (نفس التصميم يصلح لـ A4 وA3 وA2 وA1) */
 .a3 .t{inset:calc(8*var(--u)) 0 auto;font-size:calc(72*var(--u))}
 .a3 .s{inset:calc(107*var(--u)) calc(15*var(--u)) auto;font-size:calc(19*var(--u));line-height:1.35}
 .a3 .ph{left:calc(13*var(--u));top:calc(153*var(--u));width:calc(271*var(--u));height:calc(218*var(--u))}
-.a3 .k{inset:calc(311*var(--u)) calc(15*var(--u)) auto;font-size:calc(13.5*var(--u))}
-.a3 .q{inset:calc(338*var(--u)) calc(38*var(--u)) auto;border-radius:calc(6*var(--u));padding:calc(5*var(--u));gap:calc(9*var(--u))}
+.a3 .k{inset:calc(305*var(--u)) calc(15*var(--u)) auto;font-size:calc(13.5*var(--u))}
+.a3 .q{inset:calc(330*var(--u)) calc(38*var(--u)) auto;border-radius:calc(6*var(--u));padding:calc(5*var(--u));gap:calc(9*var(--u))}
 .a3 .q svg{width:calc(44*var(--u));height:calc(44*var(--u))}
 .a3 .q b{font-size:calc(14.5*var(--u))}.a3 .q span{font-size:calc(9.5*var(--u))}
-.a3 .sch{inset:calc(395*var(--u)) calc(15*var(--u)) auto;font-size:calc(11*var(--u))}
+.a3 .sch{inset:calc(387*var(--u)) calc(12*var(--u)) auto;--sf:11;--pf:7.5}
+.a3 .top{inset:calc(8*var(--u)) calc(15*var(--u)) auto;font-size:calc(7*var(--u))}
 .sheet.noq .q{display:none}
 [hidden]{display:none!important}
 @media print{.bar{display:none}.stage{padding:0;display:block}html,body{background:#1d4a46}.sheet{--u:1mm;break-inside:avoid}}
@@ -80,7 +88,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold2);outline-
     <button type="button" data-s="wide"><b>بنر أفقي</b><small>٣٠٠ × ١٠٠ سم</small></button>
     <button type="button" data-s="a3"><b>بوستر A3</b><small>٢٩٫٧ × ٤٢ سم</small></button>
   </div>
-  <label>اسم المدرسة على البنر<input id="sch" maxlength="60" autocomplete="off"></label>
+  <div class="fields" id="fields">
+    <label>الوزارة<input id="f_ministry" maxlength="40" autocomplete="off"></label>
+    <label>إدارة التعليم<input id="f_area" maxlength="80" autocomplete="off"></label>
+    <label>المدرسة<input id="f_school" maxlength="80" autocomplete="off"></label>
+    <label>المعلم أو المعلمة<span class="pick"><select id="r_teacher"><option>معلم</option><option>معلمة</option></select><input id="f_teacher" aria-label="اسم المعلم أو المعلمة" maxlength="60" autocomplete="off"></span></label>
+    <label>المدير أو المديرة<span class="pick"><select id="r_principal"><option>مدير</option><option>مديرة</option></select><input id="f_principal" aria-label="اسم المدير أو المديرة" maxlength="60" autocomplete="off"></span></label>
+  </div>
+  <p class="hint">أي خانة فارغة لا تظهر في البنر.</p>
   <button class="go" id="go" type="button">حفظ ملف الطباعة PDF</button>
   <p class="hint">من الكمبيوتر: اختر «حفظ بتنسيق PDF» ثم «حفظ»، وأرسل الملف للمطبعة. المقاس مضبوط داخل الملف.</p>
   <p class="hint" id="note" hidden></p>
@@ -88,6 +103,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold2);outline-
 <div class="stage" id="stage">
   <div class="sheet" id="sheet">
     <img class="ph" src="soldier-print.png" alt="">
+    <p class="top" id="topOut"></p>
     <p class="t">يامال العز</p>
     <p class="s">يامال العز نردّدها..<br>وجنودنا تجسّدها</p>
     <p class="k">شكرًا لمن يقف على الجبهات حاميًا لهذه البلاد..</p>
@@ -97,7 +113,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold2);outline-
 </div>
 <style id="pg"></style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="config.js?v=6"></script>
+<script src="config.js?v=8"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -119,7 +135,7 @@ function show(k) {
   s.style.setProperty("--w", w); s.style.setProperty("--h", hh);
   $("pg").textContent = `@page{size:${w}mm ${hh}mm;margin:0}`;
   document.querySelectorAll("#sizes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === k));
-  fit();
+  fit(); names();
 }
 // رمز QR مرسوم خطوطاً (SVG) حتى يبقى حاداً بأي حجم طباعة
 function qr(text) {
@@ -131,17 +147,31 @@ function qr(text) {
   }
   $("qr").innerHTML = `<svg viewBox="0 0 ${n + 8} ${n + 8}" role="img" aria-label="رمز QR للجدارية"><path fill="#0b2d29" d="${d}"/></svg>`;
 }
-function school(v) { $("schOut").textContent = v; document.title = "بنر يا مال العز" + (v ? " - " + v : ""); }
+const KEYS = ["ministry", "area", "school", "teacher", "principal"], MAXH = { rollup: 128, wide: 215, a3: 25 };
+function line(tag, text) { const e = document.createElement(tag); e.textContent = text; return e; }
+// يكتب البيانات غير الفارغة فقط، ويصغّر الخط إن كانت الأسماء طويلة
+function names() {
+  const v = {}; KEYS.forEach(k => v[k] = $("f_" + k).value.trim());
+  $("topOut").replaceChildren(...[v.ministry, v.area].filter(Boolean).map(x => line("span", x)));
+  const out = $("schOut"), list = [];
+  if (v.school) list.push(line("b", v.school));
+  if (v.teacher) list.push(line("span", "ال" + $("r_teacher").value + ": " + v.teacher));
+  if (v.principal) list.push(line("span", $("r_principal").value + " المدرسة: " + v.principal));
+  out.replaceChildren(...list);
+  const u = $("sheet").offsetHeight / SIZES[cur][1];
+  for (let f = 1; f >= .5; f -= .05) { out.style.setProperty("--f", f); if (out.offsetHeight <= MAXH[cur] * u) break; }
+  document.title = "بنر يا مال العز" + (v.school ? " - " + v.school : "");
+}
 function note(t) { $("note").textContent = t; $("note").hidden = !t; }
 
 async function start() {
   const base = new URL("./", location.href.split(/[?#]/)[0]).href;
-  let name = DEMO ? "اسم المدرسة" : "";
+  let inf = DEMO ? { ministry: "وزارة التعليم", area: "إدارة التعليم بالمنطقة", school: "اسم المدرسة", tRole: "معلمة", teacher: "أ. اسم المعلمة", pRole: "مديرة", principal: "أ. اسم المديرة" } : {};
   if (CODE) {
     try {
       const b = ((await window.yamalRpc("get_board", { p_code: CODE })) || [])[0];
-      if (b) name = b.school; else note("هذه الجدارية موقوفة أو رابطها غير صحيح، تأكد قبل الطباعة.");
-    } catch (e) { note("تعذّر جلب اسم المدرسة، اكتبه في الخانة."); }
+      if (b) inf = window.yamalInfo(b); else note("هذه الجدارية موقوفة أو رابطها غير صحيح، تأكد قبل الطباعة.");
+    } catch (e) { note("تعذّر جلب بيانات المدرسة، اكتبه في الخانات."); }
   }
   try {
     if (CODE || DEMO) qr(base + (CODE ? "#b=" + CODE : "#demo")); else throw 0;
@@ -150,11 +180,13 @@ async function start() {
     note("هذا البنر بدون رمز QR. افتحه من صفحة المالك أو من شريط المعلم ليظهر رمز المدرسة.");
   }
   if (DEMO) note("هذا نموذج للعرض، ورمزه يفتح الجدارية التجريبية. لا تطبعه لمدرسة.");
-  $("sch").value = name; school(name);
+  KEYS.forEach(k => $("f_" + k).value = inf[k] || "");
+  $("r_teacher").value = inf.tRole || "معلم"; $("r_principal").value = inf.pRole || "مدير";
   show(cur);
 }
 $("sizes").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.s); });
-$("sch").addEventListener("input", e => school(e.target.value.trim()));
+$("fields").addEventListener("input", names);
+if (document.fonts) document.fonts.ready.then(() => names());
 $("go").addEventListener("click", async () => { try { await document.fonts.ready; await document.querySelector(".ph").decode(); } catch (_) {} print(); });
 addEventListener("resize", fit);
 start();
