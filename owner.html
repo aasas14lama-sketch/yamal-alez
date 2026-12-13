@@ -164,7 +164,9 @@ async function list() {
 
 function showResult(b, code, token, note, size) {
   $("sendText").value = message(b, code, token, size);
-  $("waSend").href = "https://wa.me/?text=" + encodeURIComponent($("sendText").value); $("openT").href = studentLink(code); $("openB").href = bannerLink(code, size);
+  const wt = encodeURIComponent($("sendText").value), wl = "https://wa.me/?text=" + wt;
+  // على أندرويد يُفتح واتساب أعمال تحديداً، وإن لم يوجد يُفتح الرابط العادي
+  $("waSend").href = /Android/i.test(navigator.userAgent) ? "intent://send?text=" + wt + "#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url=" + encodeURIComponent(wl) + ";end" : wl; $("openT").href = studentLink(code); $("openB").href = bannerLink(code, size);
   $("result").hidden = false;
   $("createMsg").className = "msg ok"; $("createMsg").textContent = note;
 }
