@@ -122,6 +122,7 @@ async function list() {
       <td><small>${esc(new Date(b.created_at).toLocaleDateString("ar-SA"))}</small></td>
       <td><div class="acts">
         <a class="btn s" href="${esc(studentLink(b.code))}" target="_blank" rel="noopener">عرض</a>
+        <a class="btn s" href="banner.html#b=${esc(b.code)}" target="_blank" rel="noopener">بنر للطباعة</a>
         <button class="btn s" data-a="msg" data-c="${esc(b.code)}">رسالة المشتري</button>
         <button class="btn s" data-a="${b.active ? "stop" : "go"}" data-c="${esc(b.code)}">${b.active ? "إيقاف" : "تفعيل"}</button>
       </div></td></tr>`).join("") : `<tr><td colspan="4">لا توجد جداريات بعد. ولّد أول رابط من الأعلى.</td></tr>`;
