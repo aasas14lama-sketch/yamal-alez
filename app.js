@@ -167,6 +167,7 @@ async function start() {
     } catch (_) {}
   }
   $("sLink").textContent = studentLink;
+  $("bannerBtn").href = "banner.html#b=" + CODE;
   let qrDone = false;
   $("shareBtn").addEventListener("click", () => {
     if (!qrDone) {
