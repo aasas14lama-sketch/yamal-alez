@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>طلب جدارية يا مال العز</title>
+<meta name="description" content="عبّئ بيانات مدرستك واختر مقاس البنر، ثم أرسل الطلب بالواتساب.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#145a5d;--ink:#12302e;--paper:#f7f1e3;--line:#b9ad90;--gold:#d4a72c}
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--ink);font:500 17px/1.55 Tajawal,"Segoe UI",Tahoma,sans-serif}
+header{background:linear-gradient(180deg,#145a5d,#1f5c58);color:#fff;text-align:center;padding:22px 16px 20px}
+h1{font:700 50px/1.35 "Aref Ruqaa",serif}
+main{max-width:720px;margin:auto;padding:20px 16px 60px}
+h2{font-size:22px;color:var(--teal);margin:22px 0 4px}
+h3{font-size:17px;margin:16px 0 6px}
+label{display:block;font-weight:700;margin-top:12px}
+input,select{font:inherit;font-size:17px;width:100%;min-height:48px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.pick{display:flex;gap:6px}.pick select{width:auto}
+.opt{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.opt label{margin:0;display:grid;grid-template-rows:84px auto;gap:8px;justify-items:center;text-align:center;align-items:end;padding:12px 8px;border:2px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;font-weight:500;font-size:15px;line-height:1.35;position:relative}
+.opt label.none{grid-template-rows:auto;padding:14px}
+.opt input{position:absolute;opacity:0;width:100%;height:100%;inset:0;min-height:0;cursor:pointer}
+.opt label:has(:checked){border-color:var(--teal);background:#e3efec;box-shadow:0 0 0 1px var(--teal)}
+.opt label:has(:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
+.opt img{display:block}
+.opt b{display:block;font-size:16px;align-self:start}
+.opt span{align-self:start}
+.btns{display:grid;gap:10px;margin-top:26px}
+button{font:700 19px Tajawal,sans-serif;min-height:56px;border-radius:14px;border:0;cursor:pointer;background:var(--teal);color:#fff}
+button.s{background:transparent;color:var(--teal);border:2px solid var(--teal);font-size:17px;min-height:50px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.msg{min-height:1.5em;font-weight:700;text-align:center}.err{color:#a3211a}
+</style>
+</head>
+<body>
+<header><h1>يامال العز</h1><p>طلب جدارية رقمية وبنر باسم مدرستك</p></header>
+<main>
+  <form id="f" novalidate>
+    <h2>١. بيانات المدرسة</h2>
+    <p>تُكتب كما هي في الجدارية والبنر. اسم المدرسة مطلوب، وغيره إن تركته فارغاً لا يظهر.</p>
+    <label for="school">اسم المدرسة</label><input id="school" maxlength="80" autocomplete="organization">
+    <label for="teacher">المعلم أو المعلمة</label>
+    <div class="pick"><select id="tRole" aria-label="معلم أو معلمة"><option>معلم</option><option>معلمة</option></select><input id="teacher" maxlength="50" placeholder="الاسم"></div>
+    <label for="principal">مدير أو مديرة المدرسة</label>
+    <div class="pick"><select id="pRole" aria-label="مدير أو مديرة"><option>مدير</option><option>مديرة</option></select><input id="principal" maxlength="50" placeholder="الاسم"></div>
+    <label for="area">إدارة التعليم</label><input id="area" maxlength="54" placeholder="مثال: الإدارة العامة للتعليم بمحافظة جدة">
+    <label for="ministry">الوزارة</label><input id="ministry" maxlength="25" value="وزارة التعليم">
+
+    <h2>٢. مقاس البنر</h2>
+    <p>الرقم الأول العرض، والثاني الارتفاع.</p>
+    <div id="sizes"></div>
+
+    <div class="btns">
+      <p class="msg" id="msg" role="status"></p>
+      <button>إرسال الطلب بالواتساب</button>
+      <button class="s" type="button" id="copy">نسخ الطلب لإرساله في برنامج آخر</button>
+    </div>
+  </form>
+</main>
+<script src="config.js?v=9"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const IMG = { r60: "r60", r85: "r85", r100: "r100", r150: "r100", w150: "w300", w200: "w200", w300: "w300", w450: "w300", a4: "a3", a3: "a3", a2: "a3", a1: "a3" };
+// الصور بنسبها الحقيقية داخل كل مجموعة
+const MAX = { rollup: 3000, wide: 4500, a3: 841 };
+$("sizes").innerHTML = window.YAMAL_SIZES.map(([kind, title, list]) => `<h3>${title}</h3><div class="opt">` + list.map(([id, w, h, name, size]) => {
+  const k = kind === "wide" ? 130 / MAX.wide : 84 / MAX[kind];
+  return `<label><input type="radio" name="size" value="${id}"><img src="sizes/${IMG[id]}.jpg" alt="" style="width:${Math.round(w * k)}px;height:${Math.round(h * k)}px"><span><b>${esc(size)}</b>${esc(name)}</span></label>`;
+}).join("") + "</div>").join("") + `<h3>أو</h3><div class="opt"><label class="none"><input type="radio" name="size" value="" checked><b>أختار المقاس لاحقاً</b></label></div>`;
+
+function order() {
+  const v = id => $(id).value.replace(/\|/g, " ").trim();
+  if (!v("school")) { $("msg").className = "msg err"; $("msg").textContent = "اكتب اسم المدرسة أولاً."; $("school").focus(); return null; }
+  const size = document.querySelector("[name=size]:checked").value;
+  const d = [v("ministry"), v("area"), v("school"), $("tRole").value, v("teacher"), $("pRole").value, v("principal"), size];
+  const bin = Array.from(new TextEncoder().encode(JSON.stringify(d)), c => String.fromCharCode(c)).join("");
+  const code = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  // لا تُكتب الأسماء في الرسالة: البيانات تظهر في صفحة المالك فقط
+  return "طلب جدارية «يا مال العز» جديد.\nتفاصيله تظهر لصاحب الجدارية فقط:\n" + new URL("owner.html", location.href.split(/[?#]/)[0]).href + "#o=" + code;
+}
+$("f").addEventListener("submit", e => {
+  e.preventDefault();
+  const t = order(); if (!t) return;
+  $("msg").className = "msg"; $("msg").textContent = "اختر محادثتنا في الواتساب ثم اضغط إرسال.";
+  location.href = "https://wa.me/" + (window.YAMAL.whatsapp || "") + "?text=" + encodeURIComponent(t);
+});
+$("copy").addEventListener("click", async () => {
+  const t = order(); if (!t) return;
+  try { await navigator.clipboard.writeText(t); $("msg").className = "msg"; $("msg").textContent = "نُسخ الطلب، الصقه في المحادثة وأرسله."; }
+  catch (e) { prompt("انسخ الطلب:", t); }
+});
+}
+</script>
+</body>
+</html>
