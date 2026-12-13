@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ركّب الصورة — يا مال العز</title>
+<meta name="description" content="لعبة تركيب صورة حملة يا مال العز للطلاب، بثلاثة مستويات.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--g3:#0b2d29;--sand:#f7f1e3;--gold:#d4a72c;--gold2:#f0cd6a;--ink:#12302e;--teal:#145a5d}
+*{box-sizing:border-box;margin:0}
+html{background:var(--g3)}
+body{min-height:100vh;background:linear-gradient(180deg,#145a5d 0%,#245c58 45%,#0b2d29 100%) fixed;color:#fff;font:500 18px/1.5 Tajawal,"Segoe UI",Tahoma,sans-serif;text-align:center;padding:12px 12px 40px}
+button,a.b{font:700 17px/1.2 Tajawal,sans-serif;min-height:48px;padding:0 20px;border-radius:24px;border:1.5px solid #f7f1e388;background:transparent;color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+button.on{background:var(--sand);color:var(--ink);border-color:var(--sand)}
+.gold{background:var(--gold);border-color:var(--gold);color:var(--g3)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+.top{display:flex;justify-content:flex-start;max-width:1000px;margin:auto}
+h1{font:700 clamp(38px,7vw,58px)/1.3 "Aref Ruqaa",serif}
+.school{color:var(--gold2);font-weight:700;min-height:1.5em}
+.lv{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.how{margin:4px 0 10px}
+.stat{display:flex;justify-content:center;gap:26px;margin-bottom:10px;font-variant-numeric:tabular-nums}
+.stat b{color:var(--gold2)}
+#bd{--s:min(94vw,calc(100vh - 170px),760px);width:var(--s);height:var(--s);min-width:280px;min-height:280px;margin:auto;display:grid;gap:3px;background:#0006;border-radius:12px;overflow:hidden;box-shadow:0 14px 40px #0007;direction:ltr;touch-action:manipulation}
+#bd button{all:unset;cursor:pointer;background-image:url(puzzle.jpg);position:relative;box-sizing:border-box;transition:filter .15s}
+#bd button:focus-visible{outline:4px solid var(--gold2);outline-offset:-4px;z-index:2}
+#bd button.sel{box-shadow:inset 0 0 0 5px var(--gold2);filter:brightness(1.35);z-index:1}
+#bd button.ok{cursor:default}
+#bd button.just{animation:ok .6s}
+@keyframes ok{40%{filter:brightness(1.8)}}
+#bd i{position:absolute;top:5px;left:5px;min-width:1.7em;height:1.7em;border-radius:50%;background:var(--sand);color:var(--ink);font:700 clamp(14px,2.6vw,20px)/1.75em Tajawal,sans-serif;text-align:center}
+#bd button.ok i,#bd.nonum i{display:none}
+#bd.done{gap:0;animation:win .7s}
+@keyframes win{50%{transform:scale(1.03)}}
+#win{max-width:640px;margin:18px auto 0;background:var(--sand);color:var(--ink);border-radius:18px;padding:22px 18px}
+#win h2{font-size:30px;color:var(--teal);line-height:1.3}
+#win p{font-size:20px;margin:6px 0}
+#win .lv{margin-top:14px}
+#win button{border-color:var(--teal);color:var(--teal)}#win .gold{color:var(--g3);border-color:var(--gold)}
+.msg{max-width:560px;margin:60px auto;background:#0004;border-radius:16px;padding:26px;font-size:20px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="top"><a class="b" id="back" href="./">↩ الجدارية</a></div>
+<h1>ركّب الصورة</h1>
+<p class="school" id="school"></p>
+<p class="msg" id="off" hidden></p>
+<main id="game" hidden>
+  <div class="lv" id="lv">
+    <button type="button" data-n="3">سهل</button><button type="button" data-n="4">متوسط</button><button type="button" data-n="5">صعب</button>
+    <button type="button" id="num" aria-pressed="false">إظهار الأرقام</button>
+  </div>
+  <p class="how" id="how">اضغط قطعة، ثم اضغط المكان الذي تريد نقلها إليه.</p>
+  <div class="stat"><span>الوقت: <b id="time">٠٠:٠٠</b></span><span>الحركات: <b id="mv">٠</b></span><span>القطع الصحيحة: <b id="okc">٠</b></span></div>
+  <div id="bd" class="nonum"></div>
+  <section id="win" hidden aria-live="polite">
+    <h2>أحسنت، اكتملت الصورة!</h2>
+    <p id="res"></p>
+    <p><b>شكرًا لمن يقف على الجبهات حاميًا لهذه البلاد..</b></p>
+    <div class="lv"><a class="b gold" id="write">اكتب كلمة شكر لأبطالنا</a><button type="button" id="next">المستوى التالي</button><button type="button" id="again">العب مرة أخرى</button></div>
+  </section>
+</main>
+<script src="config.js?v=11"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const ar = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+const DEMO = /(^|[#&])demo\b/.test(location.hash);
+const CODE = (new URLSearchParams(location.hash.slice(1)).get("b") || "").toLowerCase().replace(/[^a-f0-9]/g, "").slice(0, 32);
+const home = "./" + (DEMO ? "#demo" : "#b=" + CODE);
+$("back").href = home; $("write").href = home + "&add=1";
+
+let n = 3, at = [], sel = -1, moves = 0, t0 = 0, clock = 0, over = false;
+const clk = () => { const s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0; return ar(String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0")); };
+const good = () => at.filter((p, i) => p === i).length;
+
+function draw(just = []) {
+  $("bd").style.gridTemplate = `repeat(${n},1fr)/repeat(${n},1fr)`;
+  $("bd").innerHTML = at.map((p, i) => {
+    const ok = p === i, x = p % n, y = Math.floor(p / n);
+    return `<button type="button" data-i="${i}" class="${ok ? "ok" : ""}${i === sel ? " sel" : ""}${just.includes(i) && ok ? " just" : ""}" aria-label="${ok ? "قطعة في مكانها" : "قطعة رقم " + ar(p + 1) + " في المكان " + ar(i + 1)}" style="background-size:${n * 100}% ${n * 100}%;background-position:${x / (n - 1) * 100}% ${y / (n - 1) * 100}%"><i>${ar(p + 1)}</i></button>`;
+  }).join("");
+  $("mv").textContent = ar(moves); $("okc").textContent = ar(good()) + " من " + ar(n * n);
+}
+function start(k) {
+  n = k; sel = -1; moves = 0; t0 = 0; over = false; clearInterval(clock);
+  at = Array.from({ length: n * n }, (_, i) => i);
+  do { for (let i = at.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [at[i], at[j]] = [at[j], at[i]]; } } while (good() > 0);
+  document.querySelectorAll("#lv [data-n]").forEach(b => b.classList.toggle("on", +b.dataset.n === n));
+  $("win").hidden = true; $("how").hidden = false; $("bd").classList.remove("done"); $("time").textContent = ar("00:00");
+  draw();
+}
+$("bd").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || over) return;
+  const i = +b.dataset.i;
+  if (at[i] === i) return;                        // القطعة الصحيحة تثبت في مكانها
+  if (!t0) { t0 = Date.now(); clock = setInterval(() => $("time").textContent = clk(), 500); }
+  if (sel < 0) sel = i;
+  else if (sel === i) sel = -1;
+  else { const a = sel; [at[a], at[i]] = [at[i], at[a]]; sel = -1; moves++; draw([a, i]); if (good() === n * n) finish(); else focusOn(i); return; }
+  draw(); focusOn(i);
+});
+function focusOn(i) { const b = $("bd").children[i]; if (b) b.focus({ preventScroll: true }); }
+function finish() {
+  over = true; clearInterval(clock); $("time").textContent = clk();
+  $("bd").classList.add("done"); $("how").hidden = true;
+  $("res").textContent = `الوقت ${clk()}، وعدد الحركات ${ar(moves)}.`;
+  $("next").hidden = n === 5; $("win").hidden = false;
+  setTimeout(() => $("win").scrollIntoView({ behavior: "smooth", block: "end" }), 900);
+}
+$("lv").addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (b) start(+b.dataset.n); });
+$("num").addEventListener("click", () => { const on = $("bd").classList.toggle("nonum"); $("num").classList.toggle("on", !on); $("num").setAttribute("aria-pressed", !on); $("num").textContent = on ? "إظهار الأرقام" : "إخفاء الأرقام"; });
+$("again").addEventListener("click", () => { start(n); scrollTo({ top: 0, behavior: "smooth" }); });
+$("next").addEventListener("click", () => { start(n + 1); scrollTo({ top: 0, behavior: "smooth" }); });
+
+const off = t => { $("off").textContent = t; $("off").hidden = false; };
+(async () => {
+  if (!DEMO) {
+    try {
+      const b = CODE && ((await window.yamalRpc("get_board", { p_code: CODE })) || [])[0];
+      if (!b) { off("هذا الرابط لا يخص أي جدارية فعّالة. تأكد من نسخه كاملاً."); return; }
+      const inf = window.yamalInfo(b);
+      if (!inf.acts) { off("الأنشطة غير مفعّلة لهذه المدرسة."); return; }
+      $("school").textContent = inf.school;
+    } catch (e) { off("تعذّر الاتصال. تأكد من الإنترنت ثم أعد تحميل الصفحة."); return; }
+  } else $("school").textContent = "اسم المدرسة";
+  $("game").hidden = false; start(3);
+})();
+}
+</script>
+</body>
+</html>
