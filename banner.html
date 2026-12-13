@@ -112,17 +112,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold2);outline-
 </div>
 <style id="pg"></style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="config.js?v=8"></script>
+<script src="config.js?v=9"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
 // التصميم الأساسي لكل شكل، ثم المقاسات (بالمليمتر) التي يُكبَّر إليها أو يُصغَّر
 const BASE = { rollup: [850, 2000], wide: [3000, 1000], a3: [297, 420] };
-const GROUPS = [
-  ["rollup", "بنر واقف (للمدخل والمسرح)", [["r60", 600, 1600, "١. واقف صغير", "٠٫٦٠ × ١٫٦٠ متر"], ["r85", 850, 2000, "٢. بطول الإنسان، المقاس الشائع", "٠٫٨٥ × ٢ متر"], ["r100", 1000, 2000, "٣. بطول الإنسان وأعرض", "١ × ٢ متر"], ["r150", 1500, 3000, "٤. كبير يُعلّق على الجدار", "١٫٥ × ٣ متر"]]],
-  ["wide", "بنر أفقي (للسور والساحة والإذاعة)", [["w150", 1500, 500, "٥. أفقي صغير", "١٫٥ × ٠٫٥٠ متر"], ["w200", 2000, 1000, "٦. أفقي متوسط", "٢ × ١ متر"], ["w300", 3000, 1000, "٧. أفقي كبير، المقاس الشائع", "٣ × ١ متر"], ["w450", 4500, 1500, "٨. أفقي كبير جداً", "٤٫٥ × ١٫٥ متر"]]],
-  ["a3", "بوستر ورقي (للفصول والممرات)", [["a4", 210, 297, "٩. ورقة A4", "٢١ × ٢٩٫٧ سم"], ["a3", 297, 420, "١٠. بوستر A3", "٢٩٫٧ × ٤٢ سم"], ["a2", 420, 594, "١١. بوستر A2", "٤٢ × ٥٩٫٤ سم"], ["a1", 594, 841, "١٢. بوستر A1", "٥٩٫٤ × ٨٤٫١ سم"]]]
-];
+const GROUPS = window.YAMAL_SIZES;
 const SIZES = {}, KIND = {};
 GROUPS.forEach(g => g[2].forEach(s => { SIZES[s[0]] = [s[1], s[2]]; KIND[s[0]] = g[0]; }));
 $("sizes").innerHTML = GROUPS.map(g => `<section><h2>${g[1]}</h2><div class="sizes">${g[2].map(s => `<button type="button" data-s="${s[0]}"><b>${s[3]}</b><small>${s[4]}</small></button>`).join("")}</div></section>`).join("");
