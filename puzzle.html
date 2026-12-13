@@ -63,7 +63,7 @@ h1{font:700 clamp(38px,7vw,58px)/1.3 "Aref Ruqaa",serif}
 <main id="game" hidden>
   <div class="lv" id="lv">
     <button type="button" data-n="3">سهل</button><button type="button" data-n="4">متوسط</button><button type="button" data-n="5">صعب</button>
-    <button type="button" id="num" aria-pressed="false">إظهار الأرقام</button>
+    <button type="button" id="num" aria-pressed="false" hidden>إظهار الأرقام</button>
   </div>
   <p class="how" id="how">اضغط قطعة، ثم اضغط المكان الذي تريد نقلها إليه.</p>
   <div class="stat"><span>الوقت: <b id="time">٠٠:٠٠</b></span><span>الحركات: <b id="mv">٠</b></span><span>القطع الصحيحة: <b id="okc">٠</b></span></div>
@@ -97,6 +97,7 @@ async function sendResult() {
 $("resend").addEventListener("click", sendResult);
 function play() {
   $("hi").hidden = $("sw2").hidden = !player; $("hiN").textContent = player ? `${player.name}، ${player.cls}` : "";
+  $("num").hidden = !!player;   // الأرقام مساعدة لشاشة الفصل فقط، لا لرابط الطالب
   $("who").hidden = true; $("game").hidden = false; start(3); scrollTo(0, 0); }
 $("who").addEventListener("submit", e => {
   e.preventDefault();
