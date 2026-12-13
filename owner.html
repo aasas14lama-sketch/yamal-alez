@@ -53,6 +53,7 @@ small{color:var(--muted)}
     <form class="box" id="create">
       <h2 id="formT">رابط جديد لمشترٍ</h2>
       <p style="margin:0 0 10px">كل الخانات اختيارية: أي خانة تتركها فارغة لا تظهر في الجدارية ولا في البنر.</p>
+      <label for="cProd">المنتج</label><select id="cProd" style="font:inherit;font-size:16px;font-weight:700;min-height:48px;width:100%;padding:0 10px;margin-bottom:10px;border-radius:10px;border:1px solid #d7cbb0;background:#fff;color:inherit"><option value="">الجدارية مع البنر</option><option value="g">لعبة «ركّب الصورة» وحدها</option></select>
       <div class="grid2">
         <div><label for="cMin">الوزارة</label><input id="cMin" maxlength="25" value="وزارة التعليم"></div>
         <div><label for="cTeacher">المعلم أو المعلمة</label><div class="pick"><select id="cTRole"><option>معلم</option><option>معلمة</option></select><input id="cTeacher" maxlength="50" placeholder="الاسم"></div></div>
@@ -60,7 +61,6 @@ small{color:var(--muted)}
         <div><label for="cArea">إدارة التعليم</label><input id="cArea" maxlength="54" placeholder="مثال: الإدارة العامة للتعليم بمنطقة المدينة"></div>
         <div><label for="cPrincipal">مدير أو مديرة المدرسة</label><div class="pick"><select id="cPRole"><option>مدير</option><option>مديرة</option></select><input id="cPrincipal" maxlength="50" placeholder="الاسم"></div></div>
       </div>
-      <label style="display:flex;gap:10px;align-items:center;margin-top:14px;cursor:pointer"><input type="checkbox" id="cActs" style="width:22px;height:22px;min-height:0;flex:none"> تفعيل الأنشطة (ركّب الصورة وما يضاف بعدها)</label>
       <div id="sizeBox" style="margin-top:12px"><label for="cSize">مقاس البنر</label><select id="cSize" style="font:inherit;font-size:16px;min-height:44px;width:100%;padding:0 8px;border-radius:10px;border:1px solid #d7cbb0;background:#fff;color:inherit"></select></div>
       <div class="acts" style="margin-top:14px"><button class="btn" id="createBtn">توليد الرابط</button><button class="btn s" id="cancelEdit" type="button" hidden>إلغاء التعديل</button></div>
       <p class="msg" id="createMsg" role="status"></p>
@@ -79,7 +79,7 @@ small{color:var(--muted)}
     </section>
   </div>
 </main>
-<script src="config.js?v=11"></script>
+<script src="config.js?v=12"></script>
 <script>
 {
 const rpc = window.yamalRpc;
@@ -90,6 +90,7 @@ const studentLink = code => base + "#b=" + code;
 const bannerLink = (code, size) => base + "banner.html" + (size ? "?size=" + size : "") + "#b=" + code;
 const SZ = window.YAMAL_SIZES.flatMap(g => g[2]);
 $("cSize").innerHTML = `<option value="">يُحدد لاحقاً</option>` + window.YAMAL_SIZES.map(g => `<optgroup label="${g[1]}">${g[2].map(s => `<option value="${s[0]}">${s[3]} (${s[4]})</option>`).join("")}</optgroup>`).join("");
+const gameLink = code => base + "puzzle.html#b=" + code;
 const teacherLink = (code, t) => base + "#b=" + code + "&t=" + t;
 // اسم المعلم اختياري: إن تُرك فارغاً يُحفظ بعلامة «—» ولا يظهر في الجدارية
 const NO_T = "—";
@@ -110,6 +111,13 @@ K = K.replace(/[^a-f0-9]/gi, "");
 
 function message(b, code, token, size) {
   const sz = SZ.find(s => s[0] === size);
+  if (inf(b).game) return `السلام عليكم${hasT(b) ? " " + inf(b).teacher : ""}،\n` +
+    `هذه لعبة «ركّب الصورة» لحملة يامال العز${inf(b).school ? "، الخاصة بـ " + inf(b).school : ""}.\n\n` +
+    `🧩 رابط اللعبة، أرسله لطلابك أو اعرضه على شاشة الفصل:\n${gameLink(code)}\n\n` +
+    `طريقة اللعب:\n` +
+    `١- يختار الطالب المستوى: سهل أو متوسط أو صعب.\n` +
+    `٢- يضغط قطعة، ثم يضغط المكان الذي يريد نقلها إليه.\n` +
+    `٣- القطعة الصحيحة تثبت في مكانها حتى تكتمل الصورة.`;
   return `السلام عليكم${hasT(b) ? " " + inf(b).teacher : ""}،\n` +
     `هذه جدارية «يا مال العز» الخاصة ${inf(b).school ? "بـ " + inf(b).school : "بك"}.\n\n` +
     `🔹 رابطك أنت لمتابعة الكلمات — لا ترسله لأحد، ومنه تحذف أي كلمة غير مناسبة:\n${teacherLink(code, token)}\n\n` +
@@ -149,12 +157,12 @@ async function list() {
     boards = (await rpc("owner_list_boards", { p_key: K })) || [];
     $("nBoards").textContent = "(" + boards.length + ")";
     $("rows").innerHTML = boards.length ? boards.map(b => `<tr class="${b.active ? "" : "off"}">
-      <td><b>${hasT(b) ? esc(inf(b).teacher) : "بدون اسم معلم"}</b><br>${esc(inf(b).school || "بدون اسم مدرسة")}${inf(b).area ? "<br><small>" + esc(inf(b).area) + "</small>" : ""}${inf(b).acts ? "<br><small>🧩 الأنشطة مفعّلة</small>" : ""}${b.active ? "" : "<br><small>موقوفة</small>"}</td>
+      <td><b>${hasT(b) ? esc(inf(b).teacher) : "بدون اسم معلم"}</b><br>${esc(inf(b).school || "بدون اسم مدرسة")}${inf(b).area ? "<br><small>" + esc(inf(b).area) + "</small>" : ""}${inf(b).game ? "<br><small>🧩 لعبة ركّب الصورة</small>" : ""}${b.active ? "" : "<br><small>موقوفة</small>"}</td>
       <td class="num">${Number(b.posts)}</td>
       <td><small>${esc(new Date(b.created_at).toLocaleDateString("ar-SA"))}</small></td>
       <td><div class="acts">
-        <a class="btn s" href="${esc(studentLink(b.code))}" target="_blank" rel="noopener">عرض</a>
-        <a class="btn s" href="banner.html#b=${esc(b.code)}" target="_blank" rel="noopener">بنر للطباعة</a>
+        <a class="btn s" href="${esc(inf(b).game ? gameLink(b.code) : studentLink(b.code))}" target="_blank" rel="noopener">عرض</a>
+        ${inf(b).game ? "" : `<a class="btn s" href="banner.html#b=${esc(b.code)}" target="_blank" rel="noopener">بنر للطباعة</a>`}
         <button class="btn s" data-a="edit" data-c="${esc(b.code)}">تعديل</button>
         <button class="btn s" data-a="msg" data-c="${esc(b.code)}">رسالة المشتري</button>
         <button class="btn s" data-a="${b.active ? "stop" : "go"}" data-c="${esc(b.code)}">${b.active ? "إيقاف" : "تفعيل"}</button>
@@ -167,22 +175,24 @@ function showResult(b, code, token, note, size) {
   $("sendText").value = message(b, code, token, size);
   const wt = encodeURIComponent($("sendText").value), wl = "https://wa.me/?text=" + wt;
   // على أندرويد يُفتح واتساب أعمال تحديداً، وإن لم يوجد يُفتح الرابط العادي
-  $("waSend").href = /Android/i.test(navigator.userAgent) ? "intent://send?text=" + wt + "#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url=" + encodeURIComponent(wl) + ";end" : wl; $("openT").href = studentLink(code); $("openB").href = bannerLink(code, size);
+  $("waSend").href = /Android/i.test(navigator.userAgent) ? "intent://send?text=" + wt + "#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url=" + encodeURIComponent(wl) + ";end" : wl; $("openT").href = inf(b).game ? gameLink(code) : studentLink(code); $("openT").textContent = inf(b).game ? "فتح اللعبة" : "فتح الجدارية"; $("openB").hidden = inf(b).game; $("openB").href = bannerLink(code, size);
   $("result").hidden = false;
   $("createMsg").className = "msg ok"; $("createMsg").textContent = note;
 }
 
 // تعديل جدارية موجودة: الرابط والباركود والكلمات تبقى كما هي
 let editing = null;
+function prod() { $("sizeBox").hidden = !!editing || $("cProd").value === "g"; }
+$("cProd").addEventListener("change", prod);
 function editMode(b) {
   editing = b;
   const i = b ? inf(b) : { ministry: "وزارة التعليم", tRole: "معلم", pRole: "مدير" };
   $("cMin").value = i.ministry || ""; $("cSchool").value = i.school || ""; $("cArea").value = (i.area || "").replace(/^إدارة التعليم: /, "");
   $("cTeacher").value = i.teacher || ""; $("cPrincipal").value = i.principal || "";
-  $("cTRole").value = i.tRole; $("cPRole").value = i.pRole; $("cActs").checked = !!i.acts;
+  $("cTRole").value = i.tRole; $("cPRole").value = i.pRole; $("cProd").value = i.game ? "g" : ""; prod();
   $("formT").textContent = b ? "تعديل جدارية: " + (i.school || i.teacher || b.code) : "رابط جديد لمشترٍ";
   $("createBtn").textContent = b ? "حفظ التعديل" : "توليد الرابط";
-  $("cancelEdit").hidden = !b; $("sizeBox").hidden = !!b; $("cSize").value = ""; $("result").hidden = true; $("createMsg").textContent = "";
+  $("cancelEdit").hidden = !b; $("sizeBox").hidden = !!b || $("cProd").value === "g"; $("cSize").value = ""; $("result").hidden = true; $("createMsg").textContent = "";
 }
 $("cancelEdit").addEventListener("click", () => editMode(null));
 
@@ -191,8 +201,8 @@ $("create").addEventListener("submit", async e => {
   const b = { teacher: $("cTeacher").value.trim(), school: $("cSchool").value.trim(), area: $("cArea").value.trim(), principal: $("cPrincipal").value.trim() };
   ["teacher", "principal"].forEach((k, i) => { const n = b[k].replace(/\|/g, " ").trim(); b[k] = n ? $(i ? "cPRole" : "cTRole").value + "|" + n : ""; });
   const ministry = $("cMin").value.trim();
-  b.area = b.area.replace(/\|/g, " "); const mi = ministry.replace(/\|/g, " "), acts = $("cActs").checked;
-  if (mi || acts) b.area = mi + "|" + b.area.slice(0, 77 - mi.length) + (acts ? "|+" : "");
+  b.area = b.area.replace(/\|/g, " "); const mi = ministry.replace(/\|/g, " "), game = $("cProd").value === "g";
+  if (mi || game) b.area = mi + "|" + b.area.slice(0, 77 - mi.length) + (game ? "|g" : "");
   if (!b.school) b.school = NO_T;
   b.area = b.area.slice(0, 80);
   if (editing) {
@@ -211,7 +221,7 @@ $("create").addEventListener("submit", async e => {
     const r = ((await rpc("owner_create_board", { p_key: K, p_teacher: b.teacher || NO_T, p_school: b.school, p_area: b.area, p_principal: b.principal })) || [])[0];
     if (!r) throw 0;
     showResult(b, r.code, r.token, "وُلّد الرابط. انسخ الرسالة وأرسلها للمشتري.", $("cSize").value);
-    $("cSize").value = ""; $("cActs").checked = false; $("formT").textContent = "رابط جديد لمشترٍ";
+    $("cSize").value = ""; $("formT").textContent = "رابط جديد لمشترٍ";
     ["cTeacher", "cSchool", "cArea", "cPrincipal"].forEach(id => $(id).value = "");
     list();
   } catch (err) { $("createMsg").className = "msg err"; $("createMsg").textContent = "لم يُولَّد الرابط، حاول مرة أخرى."; }
