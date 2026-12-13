@@ -43,7 +43,7 @@ h1{font:700 clamp(38px,7vw,58px)/1.3 "Aref Ruqaa",serif}
 .who{max-width:420px;margin:22px auto 0;background:var(--sand);color:var(--ink);border-radius:18px;padding:20px 18px;display:grid;gap:8px;text-align:start}
 .who label{font-weight:700}.who input{font:500 18px Tajawal,sans-serif;min-height:50px;width:100%;padding:8px 12px;border-radius:10px;border:1px solid #b9ad90;background:#fff;color:var(--ink)}
 .who input:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
-.who button{width:100%}.who #anon{border-color:var(--teal);color:var(--teal)}.werr{color:#a3211a;font-weight:700;min-height:1.5em}
+.who button{width:100%}.hi{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center;margin-top:8px;font-weight:700}.hi button{min-height:42px;font-size:16px}.werr{color:#a3211a;font-weight:700;min-height:1.5em}
 #sent{font-weight:700;color:var(--teal)}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -58,8 +58,8 @@ h1{font:700 clamp(38px,7vw,58px)/1.3 "Aref Ruqaa",serif}
   <label for="cl">الفصل</label><input id="cl" maxlength="30" autocomplete="off" placeholder="مثال: ٣/أ">
   <p class="werr" id="werr" role="alert"></p>
   <button class="gold">ابدأ اللعب</button>
-  <button type="button" id="anon">اللعب في الفصل بدون اسم</button>
 </form>
+<p class="hi" id="hi" hidden><span id="hiN"></span><button type="button" id="sw">دخول من جديد</button></p>
 <main id="game" hidden>
   <div class="lv" id="lv">
     <button type="button" data-n="3">سهل</button><button type="button" data-n="4">متوسط</button><button type="button" data-n="5">صعب</button>
@@ -73,7 +73,7 @@ h1{font:700 clamp(38px,7vw,58px)/1.3 "Aref Ruqaa",serif}
     <p id="res"></p>
     <p id="sent" role="status"></p><button type="button" id="resend" hidden>إعادة إرسال النتيجة</button>
     <p><b>شكرًا لمن يقف على الجبهات حاميًا لهذه البلاد..</b></p>
-    <div class="lv"><button type="button" class="gold" id="next">المستوى التالي</button><button type="button" id="again">العب مرة أخرى</button></div>
+    <div class="lv"><button type="button" class="gold" id="next">المستوى التالي</button><button type="button" id="again">العب مرة أخرى</button><button type="button" id="sw2" hidden>دخول من جديد باسم آخر</button></div>
   </section>
 </main>
 <script src="config.js?v=12"></script>
@@ -95,14 +95,22 @@ async function sendResult() {
   } catch (e) { $("sent").textContent = "لم تصل النتيجة. تأكد من الإنترنت ثم أعد الإرسال."; $("resend").hidden = false; }
 }
 $("resend").addEventListener("click", sendResult);
-function play() { $("who").hidden = true; $("game").hidden = false; start(3); scrollTo(0, 0); }
+function play() {
+  $("hi").hidden = $("sw2").hidden = !player; $("hiN").textContent = player ? `${player.name}، ${player.cls}` : "";
+  $("who").hidden = true; $("game").hidden = false; start(3); scrollTo(0, 0); }
 $("who").addEventListener("submit", e => {
   e.preventDefault();
   const name = $("nm").value.trim(), cls = $("cl").value.trim();
   if (!name || !cls) { $("werr").textContent = name ? "اكتب فصلك." : "اكتب اسمك."; $(name ? "cl" : "nm").focus(); return; }
   player = { name, cls }; play();
 });
-$("anon").addEventListener("click", () => { player = null; play(); });
+// أخت أو زميلة تلعب من الجهاز نفسه باسمها هي
+function relogin() {
+  player = null; last = null; over = true; clearInterval(clock);
+  $("nm").value = $("cl").value = $("werr").textContent = "";
+  $("game").hidden = true; $("hi").hidden = true; $("who").hidden = false; scrollTo(0, 0); $("nm").focus();
+}
+$("sw").addEventListener("click", relogin); $("sw2").addEventListener("click", relogin);
 
 let n = 3, at = [], sel = -1, moves = 0, t0 = 0, clock = 0, over = false;
 const clk = () => { const s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0; return ar(String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0")); };
