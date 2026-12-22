@@ -54,13 +54,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 
     <h2>٢. بيانات المدرسة</h2>
     <p>تظهر كما تكتبها. اسم المدرسة مطلوب، وغيره إن تركته فارغاً لا يظهر.</p>
+    <label for="ministry">الوزارة</label><input id="ministry" maxlength="25" value="وزارة التعليم">
+    <label for="area">إدارة التعليم</label><input id="area" maxlength="54" placeholder="مثال: الإدارة العامة للتعليم بمحافظة جدة">
     <label for="school">اسم المدرسة</label><input id="school" maxlength="80" autocomplete="organization">
-    <label for="teacher">المعلم أو رائد النشاط</label>
-    <div class="pick"><select id="tRole" aria-label="الصفة"><option>معلم</option><option>معلمة</option><option>رائد نشاط</option><option>رائدة نشاط</option></select><input id="teacher" maxlength="50" placeholder="الاسم"></div>
     <label for="principal">مدير أو مديرة المدرسة</label>
     <div class="pick"><select id="pRole" aria-label="مدير أو مديرة"><option>مدير</option><option>مديرة</option></select><input id="principal" maxlength="50" placeholder="الاسم"></div>
-    <label for="area">إدارة التعليم</label><input id="area" maxlength="54" placeholder="مثال: الإدارة العامة للتعليم بمحافظة جدة">
-    <label for="ministry">الوزارة</label><input id="ministry" maxlength="25" value="وزارة التعليم">
+    <label for="teacher">المعلم أو رائد النشاط</label>
+    <div class="pick"><select id="tRole" aria-label="الصفة"><option>معلم</option><option>معلمة</option><option>رائد نشاط</option><option>رائدة نشاط</option></select><input id="teacher" maxlength="50" placeholder="الاسم"></div>
 
     <div id="sizeSec"><h2>٣. مقاس البنر</h2>
     <p>الرقم الأول العرض، والثاني الارتفاع.</p>
@@ -73,7 +73,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     </div>
   </form>
 </main>
-<script src="config.js?v=13"></script>
+<script src="config.js?v=14"></script>
 <script>
 {
 const $ = id => document.getElementById(id);

@@ -41,7 +41,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold2);outline-
 .sch,.top{font-family:Tajawal,sans-serif;font-weight:700;line-height:1.35}
 .sch b{display:block;color:var(--gold2);font-size:calc(var(--sf)*var(--f,1)*var(--u))}
 .sch span{display:inline-block;margin:0 .6em;font-weight:500;font-size:calc(var(--pf)*var(--f,1)*var(--u))}
-.top span{display:block}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:1em}.top>span{display:block;max-width:48%}.top>span>span{display:block}.top .r{text-align:right}.top .l{text-align:left}
 .pick{display:flex;gap:6px;margin-top:4px}.pick input{margin:0;flex:1}.pick select{font:inherit;font-weight:500;padding:0 8px;border-radius:10px;border:0;background:#fff;color:var(--ink)}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;width:100%}.fields label{width:auto!important}
 
@@ -54,7 +54,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold2);outline-
 .rollup .q svg{width:calc(190*var(--u));height:calc(190*var(--u))}
 .rollup .q b{font-size:calc(50*var(--u))}.rollup .q span{font-size:calc(34*var(--u))}
 .rollup .sch{inset:calc(1722*var(--u)) calc(50*var(--u)) auto;--sf:48;--pf:31}
-.rollup .top{inset:calc(28*var(--u)) calc(50*var(--u)) auto;font-size:calc(30*var(--u))}
+.rollup .top{inset:calc(28*var(--u)) calc(50*var(--u)) auto;font-size:calc(30*var(--tf,1)*var(--u))}
 
 /* أفقي ٣٠٠×١٠٠ سم: الجندي يميناً ينظر إلى العبارة */
 .wide .ph{right:calc(-90*var(--u));top:calc(-20*var(--u));width:calc(1300*var(--u));height:calc(1050*var(--u))}
@@ -65,7 +65,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold2);outline-
 .wide .q svg{width:calc(370*var(--u));height:calc(370*var(--u))}
 .wide .q b{font-size:calc(50*var(--u))}.wide .q span{font-size:calc(36*var(--u))}
 .wide .sch{left:calc(60*var(--u));width:calc(560*var(--u));top:calc(750*var(--u));--sf:54;--pf:36}
-.wide .top{left:calc(640*var(--u));width:calc(1250*var(--u));top:calc(36*var(--u));font-size:calc(36*var(--u))}
+.wide .top{left:calc(640*var(--u));width:calc(1250*var(--u));top:calc(36*var(--u));font-size:calc(36*var(--tf,1)*var(--u))}
 
 /* بوستر بنسبة A (نفس التصميم يصلح لـ A4 وA3 وA2 وA1) */
 .a3 .t{inset:calc(8*var(--u)) 0 auto;font-size:calc(72*var(--u))}
@@ -76,7 +76,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold2);outline-
 .a3 .q svg{width:calc(44*var(--u));height:calc(44*var(--u))}
 .a3 .q b{font-size:calc(14.5*var(--u))}.a3 .q span{font-size:calc(9.5*var(--u))}
 .a3 .sch{inset:calc(387*var(--u)) calc(12*var(--u)) auto;--sf:11;--pf:7.5}
-.a3 .top{inset:calc(8*var(--u)) calc(15*var(--u)) auto;font-size:calc(7*var(--u))}
+.a3 .top{inset:calc(8*var(--u)) calc(15*var(--u)) auto;font-size:calc(7*var(--tf,1)*var(--u))}
 .sheet.noq .q{display:none}
 [hidden]{display:none!important}
 .only{overflow:hidden}.only .bar{display:none}.only .stage{padding:0;display:block}
@@ -91,7 +91,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold2);outline-
     <label>الوزارة<input id="f_ministry" maxlength="40" autocomplete="off"></label>
     <label>إدارة التعليم<input id="f_area" maxlength="80" autocomplete="off"></label>
     <label>المدرسة<input id="f_school" maxlength="80" autocomplete="off"></label>
-    <label>المعلم أو المعلمة<span class="pick"><select id="r_teacher"><option>معلم</option><option>معلمة</option></select><input id="f_teacher" aria-label="اسم المعلم أو المعلمة" maxlength="60" autocomplete="off"></span></label>
+    <label>المعلم أو رائد النشاط<span class="pick"><select id="r_teacher"><option>معلم</option><option>معلمة</option><option>رائد نشاط</option><option>رائدة نشاط</option></select><input id="f_teacher" aria-label="اسم المعلم أو المعلمة" maxlength="60" autocomplete="off"></span></label>
     <label>المدير أو المديرة<span class="pick"><select id="r_principal"><option>مدير</option><option>مديرة</option></select><input id="f_principal" aria-label="اسم المدير أو المديرة" maxlength="60" autocomplete="off"></span></label>
   </div>
   <p class="hint">أي خانة فارغة لا تظهر في البنر.</p>
@@ -112,7 +112,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold2);outline-
 </div>
 <style id="pg"></style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="config.js?v=12"></script>
+<script src="config.js?v=14"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -161,11 +161,14 @@ function line(tag, text) { const e = document.createElement(tag); e.textContent 
 // يكتب البيانات غير الفارغة فقط، ويصغّر الخط إن كانت الأسماء طويلة
 function names() {
   const v = {}; KEYS.forEach(k => v[k] = $("f_" + k).value.trim());
-  $("topOut").replaceChildren(...[v.ministry, v.area].filter(Boolean).map(x => line("span", x)));
+  // يمين: الوزارة وتحتها الإدارة · يسار: المعلم وتحته المدير · أسفل في الوسط: المدرسة
+  const col = (cls, l) => { const c = line("span", ""); c.className = cls; c.append(...l.filter(Boolean).map(x => line("span", x))); return c; };
+  $("topOut").replaceChildren(col("r", [v.ministry, v.area]), col("l", [v.teacher && yamalTitle($("r_teacher").value) + ": " + v.teacher, v.principal && $("r_principal").value + " المدرسة: " + v.principal]));
+  // إن كان اسم طويلاً ينزل لسطر ثالث: نصغّر خط الأعلى حتى يبقى كل عمود سطرين
+  const top = $("topOut"); top.style.setProperty("--tf", 1); const fs = parseFloat(getComputedStyle(top).fontSize);
+  for (let f = 1; f >= .6; f -= .05) { top.style.setProperty("--tf", f); if ([...top.children].every(c => c.offsetHeight <= fs * f * 1.35 * 2.2)) break; }
   const out = $("schOut"), list = [];
   if (v.school) list.push(line("b", v.school));
-  if (v.teacher) list.push(line("span", "ال" + $("r_teacher").value + ": " + v.teacher));
-  if (v.principal) list.push(line("span", $("r_principal").value + " المدرسة: " + v.principal));
   out.replaceChildren(...list);
   const kind = KIND[cur], u = $("in").offsetHeight / BASE[kind][1];
   for (let f = 1; f >= .5; f -= .05) { out.style.setProperty("--f", f); if (out.offsetHeight <= MAXH[kind] * u) break; }

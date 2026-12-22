@@ -56,10 +56,10 @@ small{color:var(--muted)}
       <label for="cProd">المنتج</label><select id="cProd" style="font:inherit;font-size:16px;font-weight:700;min-height:48px;width:100%;padding:0 10px;margin-bottom:10px;border-radius:10px;border:1px solid #d7cbb0;background:#fff;color:inherit"><option value="">الجدارية مع البنر</option><option value="g">لعبة «ركّب الصورة» وحدها</option></select>
       <div class="grid2">
         <div><label for="cMin">الوزارة</label><input id="cMin" maxlength="25" value="وزارة التعليم"></div>
-        <div><label for="cTeacher">المعلم أو رائد النشاط</label><div class="pick"><select id="cTRole"><option>معلم</option><option>معلمة</option><option>رائد نشاط</option><option>رائدة نشاط</option></select><input id="cTeacher" maxlength="50" placeholder="الاسم"></div></div>
-        <div><label for="cSchool">اسم المدرسة</label><input id="cSchool" maxlength="80" placeholder="مثال: الابتدائية العاشرة"></div>
         <div><label for="cArea">إدارة التعليم</label><input id="cArea" maxlength="54" placeholder="مثال: الإدارة العامة للتعليم بمنطقة المدينة"></div>
+        <div><label for="cSchool">اسم المدرسة</label><input id="cSchool" maxlength="80" placeholder="مثال: الابتدائية العاشرة"></div>
         <div><label for="cPrincipal">مدير أو مديرة المدرسة</label><div class="pick"><select id="cPRole"><option>مدير</option><option>مديرة</option></select><input id="cPrincipal" maxlength="50" placeholder="الاسم"></div></div>
+        <div><label for="cTeacher">المعلم أو رائد النشاط</label><div class="pick"><select id="cTRole"><option>معلم</option><option>معلمة</option><option>رائد نشاط</option><option>رائدة نشاط</option></select><input id="cTeacher" maxlength="50" placeholder="الاسم"></div></div>
       </div>
       <div id="sizeBox" style="margin-top:12px"><label for="cSize">مقاس البنر</label><select id="cSize" style="font:inherit;font-size:16px;min-height:44px;width:100%;padding:0 8px;border-radius:10px;border:1px solid #d7cbb0;background:#fff;color:inherit"></select></div>
       <div class="acts" style="margin-top:14px"><button class="btn" id="createBtn">توليد الرابط</button><button class="btn s" id="cancelEdit" type="button" hidden>إلغاء التعديل</button></div>
@@ -79,7 +79,7 @@ small{color:var(--muted)}
     </section>
   </div>
 </main>
-<script src="config.js?v=13"></script>
+<script src="config.js?v=14"></script>
 <script>
 {
 const rpc = window.yamalRpc;
