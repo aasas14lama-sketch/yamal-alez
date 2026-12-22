@@ -132,8 +132,10 @@ async function start() {
   $("board").hidden = false; $("fab").hidden = false;
   const inf = window.yamalInfo(b);
   document.title = "جدارية يا مال العز" + (inf.school ? " — " + inf.school : "");
-  const parts = [["", inf.ministry], ["", inf.area], ["المدرسة: ", inf.school], [inf.pRole + " المدرسة: ", inf.principal], ["ال" + inf.tRole + ": ", inf.teacher]].filter(x => x[1]);
-  $("info").innerHTML = parts.map(x => `<span>${x[0]}<b>${esc(x[1])}</b></span>`).join("");
+  // يمين: الوزارة وتحتها الإدارة · يسار: المعلم وتحته المدير · في الوسط آخراً: المدرسة
+  const col = (cls, list) => { list = list.filter(x => x[1]); return list.length ? `<div class="${cls}">${list.map(x => `<span>${x[0]}<b>${esc(x[1])}</b></span>`).join("")}</div>` : ""; };
+  const R = col("r", [["", inf.ministry], ["", inf.area]]), L = col("l", [[yamalTitle(inf.tRole) + ": ", inf.teacher], [inf.pRole + " المدرسة: ", inf.principal]]);
+  $("info").innerHTML = (R || L ? (R || "<div></div>") + (L || "<div></div>") : "") + col("c", [["", inf.school]]);
 
   $("chips").innerHTML = SUGG.map((s, i) => `<button type="button" class="chip" data-i="${i}">${esc(s.slice(0, 26))}…</button>`).join("");
   $("chips").addEventListener("click", e => { const c = e.target.closest(".chip"); if (c) { $("mText").value = SUGG[c.dataset.i]; $("mText").focus(); } });
