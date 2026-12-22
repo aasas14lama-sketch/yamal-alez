@@ -89,7 +89,7 @@ const base = new URL("./", location.href).href;
 const studentLink = code => base + "#b=" + code;
 const bannerLink = (code, size) => base + "banner.html" + (size ? "?size=" + size : "") + "#b=" + code;
 const SZ = window.YAMAL_SIZES.flatMap(g => g[2]);
-$("cSize").innerHTML = `<option value="">يُحدد لاحقاً</option>` + window.YAMAL_SIZES.map(g => `<optgroup label="${g[1]}">${g[2].map(s => `<option value="${s[0]}">${s[3]} (${s[4]})</option>`).join("")}</optgroup>`).join("");
+$("cSize").innerHTML = `<option value="">يُحدد لاحقاً</option><option value="none">بدون بنر (الجدارية فقط)</option>` + window.YAMAL_SIZES.map(g => `<optgroup label="${g[1]}">${g[2].map(s => `<option value="${s[0]}">${s[3]} (${s[4]})</option>`).join("")}</optgroup>`).join("");
 const gameLink = code => base + "puzzle.html#b=" + code;
 const teacherLink = (code, t) => base + "#b=" + code + "&t=" + t;
 // اسم المعلم اختياري: إن تُرك فارغاً يُحفظ بعلامة «—» ولا يظهر في الجدارية
@@ -124,7 +124,7 @@ function message(b, code, token, size) {
     `هذه جدارية «يا مال العز» الخاصة ${inf(b).school ? "بـ " + inf(b).school : "بك"}.\n\n` +
     `🔹 رابطك أنت لمتابعة الكلمات — لا ترسله لأحد، ومنه تحذف أي كلمة غير مناسبة:\n${teacherLink(code, token)}\n\n` +
     `🔹 رابط الطلاب — أرسله لطلابك أو اعرض رمز QR من داخل الجدارية:\n${studentLink(code)}\n\n` +
-    `🔹 بنر جاهز للطباعة باسم مدرستك وفيه باركود الجدارية${sz ? "، المقاس " + sz[4] : ""} (افتحه من الكمبيوتر):\n${bannerLink(code, size)}\n\n` +
+    (size === "none" ? "" : `🔹 بنر جاهز للطباعة باسم مدرستك وفيه باركود الجدارية${sz ? "، المقاس " + sz[4] : ""} (افتحه من الكمبيوتر):\n${bannerLink(code, size)}\n\n`) +
     `طريقة الاستخدام:\n` +
     `١- افتح رابطك أنت أولاً من جوالك أو جهاز الفصل.\n` +
     `٢- اضغط «رابط الطلاب ورمز QR» وأرسل الرابط لطلابك.\n` +
@@ -182,7 +182,7 @@ function showResult(b, code, token, note, size) {
   $("sendText").value = message(b, code, token, size);
   const wt = encodeURIComponent($("sendText").value), wl = "https://wa.me/?text=" + wt;
   // على أندرويد يُفتح واتساب أعمال تحديداً، وإن لم يوجد يُفتح الرابط العادي
-  $("waSend").href = /Android/i.test(navigator.userAgent) ? "intent://send?text=" + wt + "#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url=" + encodeURIComponent(wl) + ";end" : wl; $("openT").href = inf(b).game ? gameLink(code) : studentLink(code); $("openT").textContent = inf(b).game ? "فتح اللعبة" : "فتح الجدارية"; $("openB").hidden = inf(b).game; $("openB").href = bannerLink(code, size);
+  $("waSend").href = /Android/i.test(navigator.userAgent) ? "intent://send?text=" + wt + "#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url=" + encodeURIComponent(wl) + ";end" : wl; $("openT").href = inf(b).game ? gameLink(code) : studentLink(code); $("openT").textContent = inf(b).game ? "فتح اللعبة" : "فتح الجدارية"; $("openB").hidden = inf(b).game; $("openB").href = bannerLink(code, size === "none" ? "" : size);
   $("result").hidden = false;
   $("createMsg").className = "msg ok"; $("createMsg").textContent = note;
 }
